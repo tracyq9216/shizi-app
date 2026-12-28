@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>识字 一年级上册 · 双语点读</title>
+<meta name="claude:search" content="A bilingual Chinese-English reading app for the first-grade, first-term character lessons, picked from a lesson menu. Children tap characters, words and lines to hear Mandarin or English, read a set of words and sentences in parts, take a listening quiz and check in each day. It also previews and saves printable A4 flash cards, tracing worksheets in 田字格 grids and a homework page with sound pairs, stroke-order sorting and a Tang poem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14120e);--ink:light-dark(#1d1a14,#f3eee3);--mute:light-dark(#6b6457,#b3aa98);
+--sun:light-dark(#ffd23f,#3d3208);--sunink:light-dark(#1d1a14,#ffe58a);
+--red:light-dark(#d9412b,#ff7a5c);--card:light-dark(#fff8e6,#1f1b12);--line:light-dark(#eadfc4,#3a3324);
+--kai:"Kaiti SC","STKaiti","KaiTi","楷体","Noto Serif SC",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--sun);color:var(--sunink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px 16px 24px}
+.hero h1{font:700 clamp(32px,6vw,52px)/1.05 var(--kai);margin:0 0 6px}
+.hero p{margin:4px 0;max-width:60ch}
+.big4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.big4 button{background:var(--bg);color:var(--ink);border:0;border-radius:18px;padding:10px 4px;display:grid;justify-items:center;min-height:44px}
+.big4 svg{width:56%;height:auto}
+.big4 b{font:700 clamp(30px,6vw,46px)/1 var(--kai)}
+.lessons{display:flex;gap:6px;margin-bottom:10px;align-items:center}.lessons select{flex:1;max-width:360px;font-weight:700}.lessons button{flex:none}.lessons button{border:0;border-radius:999px;padding:8px 12px;min-height:40px;background:var(--bg);color:var(--ink);font-weight:700}.lessons button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.check{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.day{width:40px;height:52px;border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;font-size:13px;line-height:1.1;text-align:center}
+.day.on{background:var(--red);color:#fff}
+.day i{font-style:normal;font-size:18px}
+.streak{font-weight:800}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+nav button{flex:none;border:0;background:none;padding:10px 14px;border-radius:999px;font-weight:800;min-height:44px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav button .ok{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;color:var(--mute);font-size:14px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font:inherit;font-size:16px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+section{padding-bottom:48px}
+section[hidden]{display:none}
+h2{font-size:24px;margin:8px 0 4px}
+.hint{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.c{background:var(--card);border-radius:20px;padding:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:center;border:2px solid transparent}
+.c.heard{border-color:var(--red)}
+.c svg,.c .em{width:72px;height:72px;grid-row:span 2}.c .em{font-size:54px;line-height:72px;text-align:center}.c .ch small{font:700 12px Nunito,sans-serif;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:0 4px}
+.c .ch{all:unset;cursor:pointer;font:700 64px/1 var(--kai);display:flex;align-items:baseline;gap:8px;border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.pill{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:44px;display:inline-flex;gap:6px;align-items:center}
+.pill .zh{font:600 20px var(--kai)}
+.pill.en{font-weight:600}
+.spk{font-size:13px;color:var(--mute)}
+.lines{display:grid;gap:12px}
+.ln{background:var(--card);border-radius:20px;padding:14px 16px;border-left:6px solid var(--line)}
+.ln.done{border-left-color:var(--red)}
+.ln .t{display:flex;flex-wrap:wrap;gap:2px 4px;font:700 clamp(32px,6vw,46px)/1.4 var(--kai)}
+.ln .t button{all:unset;cursor:pointer;border-radius:8px;padding:0 2px}
+.ln .t button:focus-visible{outline:3px solid var(--red)}
+.ln .t button.hl{background:var(--sun);color:var(--sunink)}
+.key,.ln .t button.key{color:var(--red)}
+rt{display:none}
+.ln .e{color:var(--mute);margin:4px 0 10px}
+.lab{margin:10px 0 4px;font-size:14px;font-weight:800;color:var(--mute)}.lab:first-child{margin-top:0}.lab b{font:700 22px var(--kai)}
+.frame{font:700 26px/1.4 var(--kai);margin:0}
+.noPy rt{visibility:hidden}.noEn .e,.noEn .pill.en{display:none}
+.quiz{background:var(--card);border-radius:24px;padding:20px;max-width:640px}
+.quiz .q{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:20px;font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.opts button{border:0;border-radius:18px;background:var(--bg);font:700 48px/1.3 var(--kai);min-height:80px}
+.opts button.right{background:#3f9b4a;color:#fff}.opts button.wrong{background:var(--red);color:#fff}
+.go{border:0;background:var(--red);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px}
+.ghost{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.stars{font-size:22px;letter-spacing:2px;color:var(--red)}
+.pv{background:light-dark(#e9e4d8,#2a261d);border-radius:20px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
+.pv .sheet{box-shadow:0 2px 10px #0003}
+.msg{font-weight:700;color:var(--red);min-height:1.5em}
+footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.opts button{font-size:40px}}
+@media(prefers-reduced-motion:no-preference){.c,.ln,.opts button{transition:background .2s,border-color .2s}}
+</style>
+<style id="printcss">
+.sheet{width:210mm;min-height:297mm;padding:14mm 14mm;background:#fff;color:#1d1a14;font-family:Nunito,sans-serif;page-break-after:always;break-after:page}
+.sheet:last-child{page-break-after:auto;break-after:auto}
+.sheet h3{font:700 22px "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:0 0 2mm}
+.sheet .sub{font-size:11pt;color:#6b6457;margin:0 0 5mm}
+.sheet .name{font-size:11pt;margin-bottom:4mm}
+.fc{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:62mm;gap:0}
+.fc div{border:1px dashed #999;display:grid;grid-template-columns:28mm 1fr;align-items:center;padding:4mm 6mm;gap:4mm}
+.fc svg{width:28mm;height:28mm}.fc .em{font-size:22mm;line-height:1;text-align:center}.fc .np{grid-template-columns:1fr}.fc3{grid-template-columns:1fr 1fr 1fr}.fc3 div{grid-template-columns:1fr;padding:3mm;gap:1mm;align-content:center}.fc3 svg{width:14mm;height:14mm;margin:0 auto}.fc3 .em{font-size:12mm}.fc3 b{font-size:24mm}.fc3 p{font-size:9.5pt}
+.fc b{display:block;font:700 26mm/1 "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;text-align:center}
+.fc p{margin:0;text-align:center;font-size:11pt;line-height:1.3}
+.fc .py{font-weight:800;color:#d9412b;font-size:15pt}
+.tz{display:grid;grid-template-columns:22mm repeat(8,1fr);gap:0;align-items:center;margin-bottom:3mm}
+.tz .lb{font-size:11pt;text-align:center;line-height:1.2}
+.tz .lb b{display:block;font-size:14pt;color:#d9412b}
+.tz svg{width:100%;height:auto;display:block}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:4mm 30mm;margin-top:6mm;font-size:14pt}
+.mt span{display:flex;align-items:center;gap:4mm}
+.mt .z{font:700 24pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;justify-content:flex-end}
+.mt .z::after,.mt .w::before{content:"";width:3mm;height:3mm;border-radius:50%;background:#1d1a14}
+.rd{font:700 13pt/1.45 "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif}
+.sheet rt{display:none}
+.rd p{margin:0}
+.hw h4{font:700 14pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:6mm 0 2mm}
+.hw .r{color:#d9412b}
+.pr{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm 4mm;font:700 17pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:3mm 0}
+.pr u{text-decoration:underline wavy #1d1a14;text-decoration-thickness:1.5px;text-underline-offset:5px}.pr>span{border:1px solid #e3ddd0;border-radius:3mm;padding:1.5mm 2mm;text-align:center}.pr em{font-style:normal;color:#999;margin:0 1.5mm}
+.so{display:flex;flex-wrap:wrap;gap:3mm 9mm;font:700 18pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:3mm 0}
+.ru p{font:700 14pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:4mm 0;display:flex;align-items:flex-end;gap:3mm}
+.ru i{display:inline-block;width:45mm;border-bottom:1px solid #1d1a14}
+.pm{text-align:center;font:700 18pt/1.7 "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif}.pm p{margin:0}
+.pm .tt{font-size:20pt}.pm .au{font-size:13pt}.pm .en{font:400 10pt/1.4 Nunito,sans-serif;color:#6b6457;max-width:130mm;margin:3mm auto 0}
+.key2{margin-top:8mm;font-size:9pt;color:#8a8478;border-top:1px dashed #bbb;padding-top:2mm}.zc{display:grid;grid-template-columns:16mm 1fr;gap:4mm;align-items:start;border-bottom:1px solid #e3ddd0;padding:1.6mm 0}.zc b{font-size:30pt;line-height:1.1}.zc p{font-size:13pt;line-height:1.45}
+.rd .en{font:400 9.5pt Nunito,sans-serif;color:#6b6457;line-height:1.3}
+.log{width:100%;border-collapse:collapse;margin-top:4mm;font-size:10pt}
+.log td,.log th{border:1px solid #999;padding:3mm;text-align:center}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap hero">
+  <div>
+   <div class="lessons"><button id="prevL" aria-label="上一课">◀</button><select id="lsel" aria-label="选课"></select><button id="nextL" aria-label="下一课">▶</button></div>
+   <p id="lsub"></p>
+   <h1 id="ltitle"></h1>
+   <p>点字听普通话，点 EN 听英文。分四步学：认字、读课文、听一听、写一写。</p>
+   <div class="check" id="check" aria-label="最近 7 天打卡"></div>
+  </div>
+  <div class="big4" id="big4"></div>
+ </div>
+</header>
+<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main class="wrap">
+ <div class="bar">
+  <span>语速</span><span class="seg" id="rate"><button data-r="0.8" aria-pressed="false">慢 Slow</button><button data-r="1" aria-pressed="true">正常 Normal</button></span>
+  <span class="seg" id="py"><button aria-pressed="true" data-k="en">English</button></span>
+  <label for="src">声音来源</label>
+  <select id="src"><option value="device">本机语音（每次一样）</option><option value="claude">Claude 语音（每次略有不同）</option></select>
+  <label for="vsel">中文声音</label><select id="vsel"></select>
+  <span id="vname" class="spk"></span>
+ </div>
+
+ <section id="s-cards">
+  <h2>第一步 认字 Learn the characters</h2>
+  <p class="hint">点大字听单字，点词组听词语，点 EN 听英文。<span id="ncards"></span> 个字都听过，这一步就打卡。</p>
+  <div class="cards" id="cards"></div>
+ </section>
+
+ <section id="s-text" hidden>
+  <h2>第二步 组词造句 Words and sentences</h2>
+  <p class="hint">每个字一段：先听词语，再听句子跟读；点句子里任何一个字，单独听这个字。<span class="key">红色</span>是本课生字。<span id="nlines"></span> 个句子都听过，这一步就打卡。</p>
+  <div class="lines" id="lines"></div>
+  <p><button class="go" id="playAll">▶ 全部句子朗读 Read all</button></p>
+ </section>
+
+ <section id="s-quiz" hidden>
+  <h2>第三步 听一听 Listen and choose</h2>
+  <p class="hint">家长不用开口：点“听”，孩子选出听到的字。也可以换成看英文选字。</p>
+  <div class="bar"><span class="seg" id="qmode"><button data-m="zh" aria-pressed="true">听中文选字</button><button data-m="en" aria-pressed="false">看英文选字</button></span></div>
+  <div class="quiz" id="quiz"></div>
+ </section>
+
+ <section id="s-print" hidden>
+  <h2>第四步 写一写 A4 print sheets</h2>
+  <p class="hint">下面就是打印出来的样子，共 3 页：字卡（沿虚线剪开）、田字格描红和连线、作业练习（读准字音、笔顺分类、背古诗）。保存后用浏览器打开，选 A4 打印。</p>
+  <p><button class="go" id="save">保存 A4 打印文件 (.html)</button> <button class="ghost" id="wrote">我写完了 ✓</button></p>
+  <p class="msg" id="pmsg" aria-live="polite"></p>
+  <div class="pv" id="pv"></div>
+ </section>
+</main>
+<footer><div class="wrap">
+ <p>说明：字和顺序参考人教版一年级上册（2024 新版）识字表和写字表；组词、句子、图画和练习都是原创；古诗都是公版古诗。发音来自你选的语音，不同设备的“本机语音”音色不一样。</p>
+</div></footer>
+
+<script>
+{
+const PIC={
+ sun:'<circle cx="32" cy="32" r="13" fill="#f4a300"/><g stroke="#f4a300" stroke-width="4" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"/></g>',
+ moon:'<path d="M38 6a26 26 0 1 0 20 40A21 21 0 1 1 38 6z" fill="#f2c230"/>',
+ water:'<g fill="none" stroke="#2b7bd6" stroke-width="5" stroke-linecap="round"><path d="M6 20q6-7 13 0t13 0 13 0 13 0"/><path d="M6 34q6-7 13 0t13 0 13 0 13 0"/><path d="M6 48q6-7 13 0t13 0 13 0 13 0"/></g>',
+ fire:'<path d="M32 4c5 11 16 17 16 33a16 16 0 0 1-32 0c0-9 5-14 7-18 1 7 4 9 7 9-3-9 0-17 2-24z" fill="#e8542b"/><path d="M32 30c3 6 8 9 8 15a8 8 0 0 1-16 0c0-5 4-8 8-15z" fill="#ffc83d"/>',
+ mount:'<path d="M2 56 22 18l10 16 8-12 22 34z" fill="#8a7560"/><path d="M22 18l-6 11 6-3 5 4z" fill="#fff"/>',
+ river:'<path d="M18 4c-6 14 6 26 0 40-3 7-2 12 0 16" stroke="#2b7bd6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 4c-6 14 6 26 0 40-3 7-2 12 0 16M46 4c-6 14 6 26 0 40-3 7-2 12 0 16" stroke="#2b7bd6" stroke-width="5" fill="none" stroke-linecap="round"/>',
+ stone:'<path d="M8 46c0-10 8-20 20-22 12-2 26 4 28 16 2 9-6 14-24 14S8 54 8 46z" fill="#9b9890"/><path d="M20 34c4-3 9-4 13-3" stroke="#c9c6bd" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ field:'<rect x="8" y="12" width="48" height="40" rx="3" fill="#c79a4b"/><path d="M32 12v40M8 32h48" stroke="#7d5a22" stroke-width="4"/><g fill="#5f9d3a"><circle cx="16" cy="22" r="2.5"/><circle cx="24" cy="22" r="2.5"/><circle cx="40" cy="42" r="2.5"/><circle cx="48" cy="42" r="2.5"/></g>',
+ rice:'<g stroke="#4f9a37" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 60V22"/><path d="M32 40q-12-4-18-14"/><path d="M32 46q12-4 18-14"/><path d="M32 22q8 0 12 8"/></g><g fill="#e2b33a"><ellipse cx="44" cy="32" rx="3" ry="4.5"/><ellipse cx="40" cy="25" rx="3" ry="4.5"/><ellipse cx="47" cy="38" rx="3" ry="4.5"/></g>'
+};
+const P=(x,c)=>`<circle cx="${x}" cy="14" r="7" fill="${c}"/><path d="M${x} 22v18M${x-10} 29h20M${x} 40l-8 16M${x} 40l8 16" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+const DOTS=[[],[[32,32]],[[20,32],[44,32]],[[12,32],[32,32],[52,32]],[[20,20],[44,20],[20,44],[44,44]],[[14,14],[50,14],[32,32],[14,50],[50,50]]];
+const dots=n=>DOTS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#f4a300"/>`).join('');
+const PIC2={
+ sky:'<circle cx="46" cy="18" r="9" fill="#f4a300"/><path d="M14 44a10 10 0 0 1 3-19 14 14 0 0 1 26-3 11 11 0 0 1 7 22z" fill="#8ec5ff"/>',
+ ground:'<path d="M2 40q30-10 60 0v20H2z" fill="#a0784a"/><g stroke="#4f9a37" stroke-width="3" stroke-linecap="round"><path d="M14 36l-2-8M16 36l3-7M42 33l-2-8M44 33l3-7"/></g>',
+ person:P(32,'#e8542b'),
+ you:P(16,'#9b9890')+P(48,'#e8542b')+'<path d="M24 5h14m-4-4 4 4-4 4" stroke="#1d1a14" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ me:P(28,'#e8542b')+'<path d="M58 6q0 18-18 22m4-6-4 6 7 2" stroke="#1d1a14" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ him:P(14,'#9b9890')+P(50,'#2b7bd6')+'<path d="M22 5h18m-4-4 4 4-4 4" stroke="#1d1a14" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ one:dots(1),two:dots(2),three:dots(3),four:dots(4),five:dots(5),
+ up:'<path d="M6 52h52" stroke="#1d1a14" stroke-width="4"/><circle cx="32" cy="40" r="10" fill="#e8542b"/><path d="M32 24V4m-7 7 7-7 7 7" stroke="#2b7bd6" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ down:'<path d="M6 12h52" stroke="#1d1a14" stroke-width="4"/><circle cx="32" cy="26" r="10" fill="#e8542b"/><path d="M32 42v18m-7-7 7 7 7-7" stroke="#2b7bd6" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ mouth:'<path d="M6 32q26-18 52 0q-26 28-52 0z" fill="#e8542b"/><path d="M6 32q26 7 52 0" stroke="#9c2a17" stroke-width="3" fill="none"/>',
+ ear:'<path d="M36 6c-12 0-20 9-20 20 0 8 6 10 6 18 0 8 4 14 12 14s12-6 12-12c0-6 8-10 8-20C54 14 46 6 36 6z" fill="#f2b38a"/><path d="M36 18c-6 0-10 4-10 9s5 6 5 12" stroke="#c97a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+ eye:'<path d="M4 32q28-26 56 0q-28 26-56 0z" fill="#fff" stroke="#1d1a14" stroke-width="3"/><circle cx="32" cy="32" r="10" fill="#6b4b2a"/><circle cx="32" cy="32" r="4.5" fill="#1d1a14"/>',
+ hand:'<g fill="#f2b38a"><rect x="18" y="28" width="28" height="30" rx="10"/><rect x="18" y="10" width="7" height="26" rx="3.5"/><rect x="26" y="6" width="7" height="28" rx="3.5"/><rect x="34" y="8" width="7" height="26" rx="3.5"/><rect x="42" y="14" width="6" height="22" rx="3"/><rect x="4" y="32" width="20" height="7" rx="3.5" transform="rotate(-35 14 35)"/></g>',
+ foot:'<g fill="#f2b38a"><ellipse cx="32" cy="42" rx="13" ry="18"/><circle cx="22" cy="17" r="5"/><circle cx="31" cy="13" r="4.5"/><circle cx="39" cy="14" r="4"/><circle cx="45" cy="18" r="3.5"/></g>',
+ stand:P(32,'#2b7bd6')+'<path d="M12 60h40" stroke="#8a7560" stroke-width="4"/>',
+ sit:'<path d="M14 60V26M14 42h26v18" stroke="#8a7560" stroke-width="4" fill="none"/><circle cx="26" cy="12" r="7" fill="#2b7bd6"/><path d="M26 20v18h14v18M26 27h13" stroke="#2b7bd6" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+// Lessons follow the 2024 edition 识字表/写字表 (characters and order only; words, sentences and exercises are original)
+const LESSONS={
+ s1:{n:1,chars:[
+  {z:'天',p:'tiān',e:'sky; day',w:'天空',wp:'tiān kōng',we:'the sky',pic:'sky'},
+  {z:'地',p:'dì',e:'ground; earth',w:'地上',wp:'dì shàng',we:'on the ground',pic:'ground'},
+  {z:'人',p:'rén',e:'person; people',w:'大人',wp:'dà rén',we:'grown-up',pic:'person'},
+  {z:'你',p:'nǐ',e:'you',w:'你好',wp:'nǐ hǎo',we:'hello',pic:'you'},
+  {z:'我',p:'wǒ',e:'I; me',w:'我们',wp:'wǒ men',we:'we; us',pic:'me'},
+  {z:'他',p:'tā',e:'he; him',w:'他们',wp:'tā men',we:'they; them',pic:'him'}],
+  write:[],
+  text:[
+  {z:'天',w:[['天空','the sky'],['今天','today']],t:'今天天气真好。',e:'The weather is really nice today.'},
+  {z:'地',w:[['地上','on the ground'],['地图','map']],t:'地上有一只小猫。',e:'There is a little cat on the ground.'},
+  {z:'人',w:[['大人','grown-up'],['家人','family']],t:'我家有四个人。',e:'There are four people in my family.'},
+  {z:'你',w:[['你好','hello'],['你们','you (all)']],t:'你好，我叫小明。',e:'Hello, my name is Xiaoming.'},
+  {z:'我',w:[['我们','we; us'],['我的','my; mine']],t:'我们是好朋友。',e:'We are good friends.'},
+  {z:'他',w:[['他们','they; them'],['其他','other']],t:'他是我的哥哥。',e:'He is my big brother.'}],
+  sound:[['天上','天','田野','田'],['地图','地','题目','题'],['大人','人','认真','认'],['你好','你','泥土','泥'],['我们','我','五个','五'],['他们','他','大家','大']],
+  order:{chars:['你','人','二','他','八','三'],rules:[['从左到右','你他'],['先撇后捺','人八'],['从上到下','二三']]},
+  poem:{title:'咏鹅',author:'（唐）骆宾王',lines:['鹅，鹅，鹅，','曲项向天歌。','白毛浮绿水，','红掌拨清波。'],
+   en:'Goose, goose, goose! It bends its neck and sings to the sky. White feathers float on green water; red feet push the clear waves.'}},
+ s2:{n:2,chars:[
+  {z:'一',p:'yī',e:'one',w:'一起',wp:'yì qǐ',we:'together',pic:'one',write:1},
+  {z:'二',p:'èr',e:'two',w:'二月',wp:'èr yuè',we:'February',pic:'two',write:2},
+  {z:'三',p:'sān',e:'three',w:'三个',wp:'sān gè',we:'three of them',pic:'three',write:3},
+  {z:'四',p:'sì',e:'four',w:'四季',wp:'sì jì',we:'four seasons',pic:'four'},
+  {z:'五',p:'wǔ',e:'five',w:'五个',wp:'wǔ gè',we:'five of them',pic:'five'},
+  {z:'上',p:'shàng',e:'up; on',w:'上学',wp:'shàng xué',we:'go to school',pic:'up',write:3},
+  {z:'下',p:'xià',e:'down; under',w:'下雨',wp:'xià yǔ',we:'to rain',pic:'down'}],
+  write:['一','二','三','上'],
+  text:[
+  {z:'一',w:[['一起','together'],['一个','one (of something)']],t:'我们一起玩吧。',e:"Let's play together."},
+  {z:'二',w:[['二月','February'],['十二','twelve']],t:'我哥哥上二年级。',e:'My big brother is in second grade.'},
+  {z:'三',w:[['三个','three of them'],['三月','March']],t:'桌上有三个苹果。',e:'There are three apples on the table.'},
+  {z:'四',w:[['四季','four seasons'],['四个','four of them']],t:'一年有四个季节。',e:'A year has four seasons.'},
+  {z:'五',w:[['五个','five of them'],['星期五','Friday']],t:'一只手有五个手指。',e:'One hand has five fingers.'},
+  {z:'上',w:[['上学','go to school'],['上面','on top']],t:'我每天上学。',e:'I go to school every day.'},
+  {z:'下',w:[['下雨','to rain'],['下课','class is over']],t:'外面下雨了。',e:'It is raining outside.'}],
+  sound:[['一起','一','医生','医'],['二月','二','耳朵','耳'],['三个','三','山上','山'],['四个','四','十个','十'],['五个','五','房屋','屋'],['上学','上','商店','商'],['下雨','下','小虾','虾']],
+  order:{chars:['二','下','四','三','十','日'],rules:[['从上到下','二三'],['先横后竖','下十'],['先外后内再封口','四日']]},
+  poem:{title:'山村咏怀',author:'（宋）邵雍',lines:['一去二三里，','烟村四五家。','亭台六七座，','八九十枝花。'],
+   en:'Two or three li down the road, a misty village of four or five homes, six or seven pavilions, and eight, nine, ten branches in bloom.'}},
+ s3:{n:3,chars:[
+  {z:'口',p:'kǒu',e:'mouth',w:'门口',wp:'mén kǒu',we:'doorway',pic:'mouth',write:3},
+  {z:'耳',p:'ěr',e:'ear',w:'耳朵',wp:'ěr duo',we:'ear',pic:'ear',write:6},
+  {z:'目',p:'mù',e:'eye',w:'节目',wp:'jié mù',we:'TV show',pic:'eye',write:5},
+  {z:'手',p:'shǒu',e:'hand',w:'洗手',wp:'xǐ shǒu',we:'wash hands',pic:'hand',write:4},
+  {z:'足',p:'zú',e:'foot',w:'足球',wp:'zú qiú',we:'soccer',pic:'foot'},
+  {z:'站',p:'zhàn',e:'stand; station',w:'车站',wp:'chē zhàn',we:'station',pic:'stand'},
+  {z:'坐',p:'zuò',e:'sit',w:'坐下',wp:'zuò xià',we:'sit down',pic:'sit'}],
+  write:['口','耳','目','手'],
+  text:[
+  {z:'口',w:[['门口','doorway'],['一口','a mouthful']],t:'妈妈在门口等我。',e:'Mom is waiting for me at the door.'},
+  {z:'耳',w:[['耳朵','ear'],['耳机','headphones']],t:'小兔子的耳朵长长的。',e:'The little bunny has long ears.'},
+  {z:'目',w:[['节目','TV show'],['题目','question']],t:'我喜欢看这个节目。',e:'I like watching this show.'},
+  {z:'手',w:[['洗手','wash hands'],['手机','cell phone']],t:'吃饭前要洗手。',e:'Wash your hands before you eat.'},
+  {z:'足',w:[['足球','soccer']],t:'我喜欢踢足球。',e:'I like playing soccer.'},
+  {z:'站',w:[['车站','station'],['站好','stand still']],t:'我们在车站等车。',e:'We wait for the bus at the station.'},
+  {z:'坐',w:[['坐下','sit down'],['坐车','ride in a car']],t:'请你坐下。',e:'Please sit down.'}],
+  sound:[['门口','口','小狗','狗'],['耳朵','耳','二月','二'],['节目','目','父母','母'],['小手','手','很瘦','瘦'],['足球','足','竹子','竹'],['车站','站','点赞','赞'],['坐下','坐','昨天','昨']],
+  order:{chars:['口','二','站','目','三','他'],rules:[['先外后内再封口','口目'],['从上到下','二三'],['从左到右','站他']]},
+  poem:{title:'夜宿山寺',author:'（唐）李白',lines:['危楼高百尺，','手可摘星辰。','不敢高声语，','恐惊天上人。'],
+   en:'The tall tower rises a hundred feet; my hand could pick the stars. I dare not speak loudly, for fear of waking the people in the sky.'}},
+ s4:{n:4,chars:[
+  {z:'日',p:'rì',e:'sun; day',w:'日出',wp:'rì chū',we:'sunrise',pic:'sun',write:4},
+  {z:'月',p:'yuè',e:'moon; month',w:'月亮',wp:'yuè liang',we:'the moon',pic:'moon'},
+  {z:'山',p:'shān',e:'mountain',w:'山上',wp:'shān shàng',we:'on the mountain',pic:'mount'},
+  {z:'川',p:'chuān',e:'river',w:'四川',wp:'sì chuān',we:'Sichuan',pic:'river'},
+  {z:'水',p:'shuǐ',e:'water',w:'喝水',wp:'hē shuǐ',we:'drink water',pic:'water'},
+  {z:'火',p:'huǒ',e:'fire',w:'火山',wp:'huǒ shān',we:'volcano',pic:'fire',write:4},
+  {z:'田',p:'tián',e:'field',w:'田野',wp:'tián yě',we:'open fields',pic:'field',write:5},
+  {z:'禾',p:'hé',e:'young grain plant',w:'禾苗',wp:'hé miáo',we:'rice seedlings',pic:'rice',write:5}],
+  write:['日','田','禾','火'],
+  text:[
+  {z:'日',w:[['生日','birthday'],['日出','sunrise']],t:'今天是我的生日。',e:'Today is my birthday.'},
+  {z:'月',w:[['月亮','the moon'],['月饼','mooncake']],t:'晚上的月亮又大又圆。',e:'The moon is big and round tonight.'},
+  {z:'山',w:[['爬山','go hiking'],['山上','on the mountain']],t:'我和爸爸去爬山。',e:'Dad and I go hiking.'},
+  {z:'川',w:[['四川','Sichuan'],['山川','mountains and rivers']],t:'大熊猫住在四川。',e:'Giant pandas live in Sichuan.'},
+  {z:'水',w:[['喝水','drink water'],['水果','fruit']],t:'我渴了，想喝水。',e:'I am thirsty. I want some water.'},
+  {z:'火',w:[['火车','train'],['火山','volcano']],t:'火车开得真快。',e:'The train goes really fast.'},
+  {z:'田',w:[['田野','open fields'],['农田','farmland']],t:'田野里开满了小花。',e:'The fields are full of little flowers.'},
+  {z:'禾',w:[['禾苗','rice seedlings']],t:'春天到了，禾苗绿绿的。',e:'Spring is here. The young rice plants are green.'}],
+  sound:[['上山','山','三个','三'],['日出','日','立正','立'],['四川','川','小船','船'],['田野','田','天上','天'],['禾苗','禾','喝水','喝'],['月亮','月','树叶','叶'],['水果','水','睡觉','睡'],['火车','火','生活','活']],
+  order:{chars:['川','山','日','水','儿','月','小','田'],rules:[['从左到右','川儿'],['先中间后两边','山水小'],['先外后内','日月田']]},
+  poem:{title:'悯农（其二）',author:'（唐）李绅',lines:['锄禾日当午，','汗滴禾下土。','谁知盘中餐，','粒粒皆辛苦。'],
+   en:'Hoeing the rice under the noon sun, sweat drips onto the soil. Who knows that every grain on our plate comes from hard work?'}}
+};
+for(const [id,l] of Object.entries(LESSONS)){l.id=id;l.title=l.chars.map(c=>c.z).join('');l.name=`识字 ${l.n}`}
+/*BATCHES*/
+// Compact lesson rows: [char, pinyin, English, emoji, speakOverride, [[word,en],...], sentence, sentenceEn, polyphoneNote]
+const STROKES={一:1,二:2,三:3,上:3,口:3,耳:6,目:5,手:4,日:4,火:4,田:5,禾:5,六:4,七:2,八:2,十:2,九:2,王:4,午:4,下:3,个:3,去:5,了:2,子:3,大:3,人:2,可:5,叶:5,东:5,西:6,竹:6,马:3,牙:4,用:5,几:2,四:5,小:3,鸟:5,是:9,天:4,女:3,开:4,关:6,先:6,云:4,雨:8,虫:6,山:3,水:4,力:2,男:7,土:3,木:4,心:4,尺:4,本:5,刀:2,不:4,少:4,中:4,五:4,风:4,立:5,正:5,工:3,厂:2,门:3,卫:3,月:4,儿:2,头:5,里:7,见:4,在:6,我:7,左:5,右:5,和:8,也:3,又:2,才:3,爸:8,妈:6,比:4,巴:4,长:4,公:4,只:5,多:6,办:4,石:5,出:5,来:7,半:5,你:7,有:6,牛:4,羊:6,爪:4,白:5};
+const MORE=[];
+const mk=(id,name,rows,write,sound,order,poem)=>MORE.push({id,name,write:[...write],sound,order,poem,
+ chars:rows.map(r=>({z:r[0],p:r[1],e:r[2],em:r[3]||'',s:r[4]||'',w:r[5][0][0],wp:'',we:r[5][0][1],poly:r[8]||'',write:STROKES[r[0]]})),
+ text:rows.map(r=>({z:r[0],w:r[5],t:r[6],e:r[7]}))});
+mk('y1','语文园地一',[
+ ['六','liù','six','6️⃣','',[['六个','six of them'],['六月','June']],'我今年六岁。','I am six years old.'],
+ ['七','qī','seven','7️⃣','',[['七天','seven days'],['七月','July']],'一个星期有七天。','A week has seven days.'],
+ ['八','bā','eight','8️⃣','',[['八个','eight of them'],['八月','August']],'小章鱼有八只脚。','A little octopus has eight legs.'],
+ ['九','jiǔ','nine','9️⃣','',[['九个','nine of them'],['九月','September']],'九月我们开学了。','School starts in September.'],
+ ['十','shí','ten','🔟','',[['十个','ten of them'],['十分','very']],'我有十个手指头。','I have ten fingers.']],
+ '六七八十',[['六个','六','柳树','柳'],['七天','七','骑车','骑'],['八个','八','爸爸','爸'],['九个','九','旧书','旧'],['十个','十','四个','四']],
+ {chars:['十','八','七','人','六','三'],rules:[['先横后竖','十七'],['先撇后捺','八人'],['从上到下','六三']]},
+ {title:'咏雪',author:'（清）郑燮',lines:['一片两片三四片，','五六七八九十片。','千片万片无数片，','飞入梅花总不见。'],
+  en:'One flake, two flakes, three, four flakes; five, six, seven, eight, nine, ten flakes. A thousand, ten thousand, countless flakes fly into the plum blossoms and disappear.'});
+mk('p3','汉语拼音 3',[
+ ['爸','bà','dad','👨','',[['爸爸','dad'],['老爸','dad (casual)']],'爸爸在看书。','Dad is reading.'],
+ ['妈','mā','mom','👩','',[['妈妈','mom'],['姑妈','aunt']],'妈妈抱着我。','Mom is holding me.']],
+ '',[['爸爸','爸','八个','八'],['妈妈','妈','小马','马']],
+ {chars:['爸','妈','三','你'],rules:[['从上到下','爸三'],['从左到右','妈你']]},null);
+mk('p4','汉语拼音 4',[
+ ['大','dà','big','','',[['大人','grown-up'],['大小','size']],'这个西瓜真大。','This watermelon is really big.'],
+ ['马','mǎ','horse','🐴','',[['小马','pony'],['马路','road']],'草地上有一匹小马。','There is a pony on the grass.'],
+ ['路','lù','road','🛣️','',[['马路','road'],['走路','walk']],'过马路要看红绿灯。','Look at the traffic light when you cross the road.'],
+ ['土','tǔ','soil','','',[['泥土','soil'],['土地','land']],'小草从土里长出来。','Little grass grows out of the soil.']],
+ '',[['大人','大','他们','他'],['小马','马','妈妈','妈'],['马路','路','绿色','绿'],['泥土','土','兔子','兔']],
+ {chars:['土','十','人','八','川','儿'],rules:[['先横后竖','土十'],['先撇后捺','人八'],['从左到右','川儿']]},
+ {title:'马诗',author:'（唐）李贺',lines:['大漠沙如雪，','燕山月似钩。','何当金络脑，','快走踏清秋。'],
+  en:'The great desert sand is white as snow; over Yan Mountain the moon hangs like a hook. When will this horse wear a golden bridle and gallop through the clear autumn?'});
+mk('y2','语文园地二',[
+ ['本','běn','book; notebook','📒','',[['本子','notebook'],['书本','books']],'我的本子是蓝色的。','My notebook is blue.'],
+ ['学','xué','learn','','',[['学习','study'],['上学','go to school']],'我们一起学中文。','We learn Chinese together.'],
+ ['校','xiào','school','🏫','学校',[['学校','school'],['校车','school bus']],'我坐校车去学校。','I take the school bus to school.'],
+ ['班','bān','class','','',[['班级','class'],['同班','same class']],'我们班有二十个同学。','There are twenty students in our class.'],
+ ['级','jí','grade; level','','',[['年级','grade'],['一年级','first grade']],'我上一年级了。','I am in first grade now.'],
+ ['姓','xìng','surname','','',[['姓名','full name'],['姓王','surname Wang']],'我姓王，叫王小雨。','My surname is Wang. My name is Wang Xiaoyu.'],
+ ['名','míng','name','','',[['名字','name'],['有名','famous']],'你叫什么名字？','What is your name?'],
+ ['王','wáng','king; surname Wang','👑','',[['国王','king'],['王子','prince']],'国王住在城堡里。','The king lives in a castle.']],
+ '九王',[['学习','学','鞋子','鞋'],['学校','校','小狗','小'],['班级','班','一半','半'],['年级','级','鸡蛋','鸡'],['姓名','姓','星星','星'],['名字','名','门口','门'],['国王','王','网球','网']],
+ {chars:['王','校','名','木','你','三'],rules:[['先横后竖','王木'],['从左到右','校你'],['从上到下','名三']]},null);
+mk('p5','汉语拼音 5',[
+ ['哥','gē','older brother','👦','',[['哥哥','big brother'],['大哥','eldest brother']],'哥哥比我高。','My big brother is taller than me.'],
+ ['弟','dì','younger brother','👶','',[['弟弟','little brother'],['兄弟','brothers']],'弟弟喜欢玩小车。','My little brother likes playing with toy cars.'],
+ ['画','huà','draw; picture','🎨','',[['画画','draw pictures'],['图画','picture']],'我在画一只小猫。','I am drawing a kitten.'],
+ ['花','huā','flower','🌸','',[['花朵','flower'],['花园','garden']],'花园里的花开了。','The flowers in the garden are blooming.']],
+ '',[['哥哥','哥','可以','可'],['弟弟','弟','题目','题'],['画画','画','花朵','花'],['花园','花','哈哈','哈']],
+ {chars:['哥','花','三','他','川','你'],rules:[['从上到下','哥花三'],['从左到右','他川你']]},
+ {title:'画',author:'（唐）王维',lines:['远看山有色，','近听水无声。','春去花还在，','人来鸟不惊。'],
+  en:'From afar the mountain has color; up close the water makes no sound. Spring is gone but the flowers stay; people come near and the birds are not scared.'});
+mk('p6','汉语拼音 6',[
+ ['打','dǎ','hit; play','','',[['打球','play ball'],['打开','open']],'请你打开门。','Please open the door.'],
+ ['棋','qí','chess','♟️','',[['下棋','play chess'],['棋子','chess piece']],'爷爷教我下棋。','Grandpa teaches me to play chess.'],
+ ['积','jī','build up','🧱','',[['积木','building blocks'],['积水','puddle']],'我用积木搭了一座桥。','I built a bridge with blocks.'],
+ ['木','mù','wood; tree','🪵','',[['木头','wood'],['树木','trees']],'这张桌子是木头做的。','This table is made of wood.']],
+ '',[['打球','打','大人','大'],['下棋','棋','七个','七'],['积木','积','几个','几'],['木头','木','父母','母']],
+ {chars:['木','十','打','你','人','八'],rules:[['先横后竖','木十'],['从左到右','打你'],['先撇后捺','人八']]},null);
+mk('p7','汉语拼音 7',[
+ ['字','zì','character','','',[['写字','write characters'],['名字','name']],'我会写自己的名字。','I can write my own name.'],
+ ['词','cí','word','','',[['词语','words'],['生词','new words']],'今天我学了三个生词。','Today I learned three new words.'],
+ ['句','jù','sentence','','',[['句子','sentence'],['一句话','one sentence']],'请你说一句话。','Please say one sentence.'],
+ ['子','zǐ','child','🧒','',[['孩子','child'],['桌子','table']],'公园里有很多孩子。','There are many children in the park.']],
+ '',[['写字','字','知道','知'],['词语','词','吃饭','吃'],['句子','句','举手','举'],['子女','子','手指','指']],
+ {chars:['字','句','月','三','你','他'],rules:[['从上到下','字三'],['先外后内','句月'],['从左到右','你他']]},null);
+mk('p8','汉语拼音 8',[
+ ['桌','zhuō','table','','',[['桌子','table'],['书桌','desk']],'桌子上有一本书。','There is a book on the table.'],
+ ['纸','zhǐ','paper','📄','',[['白纸','white paper'],['报纸','newspaper']],'我在白纸上画画。','I draw on white paper.'],
+ ['读','dú','read','','',[['读书','read books'],['朗读','read aloud']],'我每天读书给妈妈听。','I read to Mom every day.'],
+ ['书','shū','book','📖','',[['书包','schoolbag'],['看书','read a book']],'我的书包里有很多书。','My schoolbag has many books in it.']],
+ '',[['书桌','桌','坐下','坐'],['白纸','纸','写字','字'],['读书','读','肚子','肚'],['看书','书','树叶','树']],
+ {chars:['纸','读','你','三','二','十','木'],rules:[['从左到右','纸读你'],['从上到下','三二'],['先横后竖','十木']]},
+ {title:'劝学',author:'（唐）颜真卿',lines:['三更灯火五更鸡，','正是男儿读书时。','黑发不知勤学早，','白首方悔读书迟。'],
+  en:'Late at night and at first light is the best time for the young to read. If you do not study hard while your hair is black, you will regret it when it turns white.'});
+mk('p9','汉语拼音 9',[
+ ['鱼','yú','fish','🐟','',[['小鱼','little fish'],['金鱼','goldfish']],'小鱼在水里游来游去。','Little fish swim around in the water.'],
+ ['鸭','yā','duck','🦆','',[['鸭子','duck'],['小鸭','duckling']],'小鸭子跟着妈妈走。','The ducklings follow their mother.'],
+ ['乌','wū','black; dark','','',[['乌云','dark clouds'],['乌鸦','crow']],'天上有很多乌云。','There are many dark clouds in the sky.'],
+ ['鸦','yā','crow','','',[['乌鸦','crow']],'乌鸦在树上叫。','The crow caws in the tree.']],
+ '',[['小鱼','鱼','下雨','雨'],['鸭子','鸭','牙齿','牙'],['乌云','乌','五个','五']],
+ {chars:['鸭','鸦','你','鱼','三'],rules:[['从左到右','鸭鸦你'],['从上到下','鱼三']]},
+ {title:'小儿垂钓',author:'（唐）胡令能',lines:['蓬头稚子学垂纶，','侧坐莓苔草映身。','路人借问遥招手，','怕得鱼惊不应人。'],
+  en:'A messy-haired child learns to fish, sitting sideways on the mossy bank. When a passerby asks the way, he only waves from afar, afraid the fish will be scared off.'});
+mk('y3','语文园地三',[
+ ['午','wǔ','noon','','',[['中午','noon'],['午饭','lunch']],'中午我们一起吃午饭。','We have lunch together at noon.'],
+ ['星','xīng','star','⭐','',[['星星','star'],['星期','week']],'天上的星星一闪一闪。','The stars in the sky twinkle.'],
+ ['期','qī','period of time','','',[['星期','week'],['星期天','Sunday']],'星期天我们去公园。','We go to the park on Sunday.'],
+ ['语','yǔ','language','','',[['语文','Chinese class'],['英语','English']],'我会说汉语和英语。','I can speak Chinese and English.'],
+ ['文','wén','writing; language','','',[['中文','Chinese'],['文具','stationery']],'我喜欢上中文课。','I like Chinese class.'],
+ ['数','shù','number','🔢','数学',[['数学','math'],['数字','number']],'我最喜欢数学课。','Math is my favorite class.'],
+ ['写','xiě','write','✏️','',[['写字','write characters'],['写信','write a letter']],'我在写作业。','I am doing my homework.'],
+ ['会','huì','can; be able to','','学会',[['我会','I can'],['学会','learn how to']],'我学会了骑自行车。','I learned to ride a bike.']],
+ '午下',[['午饭','午','屋子','屋'],['星期','星','行走','行'],['星期','期','骑车','骑'],['语文','语','鱼儿','鱼'],['中文','文','问题','问'],['数学','数','书包','书'],['写字','写','鞋子','鞋'],['我会','会','回家','回']],
+ {chars:['语','你','星','三','人','八'],rules:[['从左到右','语你'],['从上到下','星三'],['先撇后捺','人八']]},null);
+mk('p10','汉语拼音 10',[
+ ['白','bái','white','⚪','',[['白色','white'],['白云','white clouds']],'天上飘着白云。','White clouds float in the sky.'],
+ ['菜','cài','vegetable','🥬','',[['白菜','napa cabbage'],['青菜','greens']],'多吃青菜身体好。','Eating greens keeps you healthy.'],
+ ['西','xī','west','','',[['西瓜','watermelon'],['东西','thing']],'太阳从西边落下。','The sun sets in the west.'],
+ ['瓜','guā','melon','🍉','',[['西瓜','watermelon'],['黄瓜','cucumber']],'夏天我爱吃西瓜。','I love eating watermelon in summer.'],
+ ['果','guǒ','fruit','🍎','',[['水果','fruit'],['苹果','apple']],'苹果是红色的。','Apples are red.']],
+ '',[['白色','白','百花','百'],['白菜','菜','彩色','彩'],['西瓜','西','洗手','洗'],['黄瓜','瓜','挂上','挂'],['苹果','果','国家','国']],
+ {chars:['菜','果','三','你','他'],rules:[['从上到下','菜果三'],['从左到右','你他']]},
+ {title:'登鹳雀楼',author:'（唐）王之涣',lines:['白日依山尽，','黄河入海流。','欲穷千里目，','更上一层楼。'],
+  en:'The white sun sets behind the mountains; the Yellow River flows into the sea. To see a thousand miles farther, climb one more floor.'});
+mk('p11','汉语拼音 11',[
+ ['小','xiǎo','small','','',[['小鸟','little bird'],['大小','size']],'小狗跑得很快。','The little dog runs very fast.'],
+ ['桥','qiáo','bridge','🌉','',[['小桥','small bridge'],['大桥','big bridge']],'河上有一座小桥。','There is a small bridge over the river.'],
+ ['流','liú','flow','','',[['流水','flowing water'],['河流','river']],'小河的水哗哗地流。','The water in the stream rushes along.'],
+ ['柳','liǔ','willow','🌳','',[['柳树','willow tree'],['柳叶','willow leaf']],'河边的柳树绿了。','The willows by the river have turned green.']],
+ '',[['小鸟','小','学校','校'],['大桥','桥','巧手','巧'],['流水','流','六个','六'],['柳树','柳','留下','留']],
+ {chars:['小','水','山','桥','流','你'],rules:[['先中间后两边','小水山'],['从左到右','桥流你']]},
+ {title:'小池',author:'（宋）杨万里',lines:['泉眼无声惜细流，','树阴照水爱晴柔。','小荷才露尖尖角，','早有蜻蜓立上头。'],
+  en:'The spring trickles quietly, as if saving its water; the tree shade loves the soft, sunny pond. A small lotus bud has just poked out its tip, and a dragonfly already stands on it.'});
+mk('p12','汉语拼音 12',[
+ ['开','kāi','open','','',[['开门','open the door'],['开心','happy']],'今天我很开心。','I am very happy today.'],
+ ['雪','xuě','snow','❄️','',[['下雪','to snow'],['雪人','snowman']],'下雪了，我们去堆雪人。',"It is snowing. Let's build a snowman."],
+ ['夜','yè','night','🌙','',[['夜晚','night'],['半夜','midnight']],'夜晚的星星真亮。','The stars are so bright at night.'],
+ ['色','sè','color','🌈','颜色',[['颜色','color'],['红色','red']],'你喜欢什么颜色？','What color do you like?'],
+ ['美','měi','beautiful','','',[['美丽','beautiful'],['美国','America']],'我住在美国。','I live in America.']],
+ '',[['开心','开','孩子','孩'],['下雪','雪','学习','学'],['夜晚','夜','爷爷','爷'],['颜色','色','是的','是'],['美丽','美','没有','没']],
+ {chars:['雪','美','三','你','他'],rules:[['从上到下','雪美三'],['从左到右','你他']]},
+ {title:'江雪',author:'（唐）柳宗元',lines:['千山鸟飞绝，','万径人踪灭。','孤舟蓑笠翁，','独钓寒江雪。'],
+  en:'No birds fly over a thousand hills; no footprints on ten thousand paths. In a lone boat, an old man in a straw cape fishes alone on the cold, snowy river.'});
+mk('p13','汉语拼音 13',[
+ ['蓝','lán','blue','🔵','',[['蓝色','blue'],['蓝天','blue sky']],'天空是蓝色的。','The sky is blue.'],
+ ['云','yún','cloud','☁️','',[['白云','white cloud'],['云朵','cloud']],'白云像一团棉花。','The white cloud looks like a ball of cotton.'],
+ ['草','cǎo','grass','🌿','',[['小草','little grass'],['草地','lawn']],'我们在草地上踢球。','We play ball on the lawn.'],
+ ['原','yuán','plain; original','','',[['草原','grassland'],['原来','so it turns out']],'草原上有很多牛羊。','There are many cows and sheep on the grassland.']],
+ '',[['蓝色','蓝','男生','男'],['白云','云','运动','运'],['小草','草','早上','早'],['草原','原','远方','远']],
+ {chars:['蓝','草','三','你','他'],rules:[['从上到下','蓝草三'],['从左到右','你他']]},
+ {title:'赋得古原草送别（节选）',author:'（唐）白居易',lines:['离离原上草，','一岁一枯荣。','野火烧不尽，','春风吹又生。'],
+  en:'The grass on the plain grows thick; each year it withers and grows again. Wildfire cannot burn it all away; when the spring wind blows, it grows back.'});
+mk('p14','汉语拼音 14',[
+ ['冰','bīng','ice','🧊','',[['冰块','ice cube'],['冰箱','fridge']],'冰箱里有冰淇淋。','There is ice cream in the fridge.'],
+ ['自','zì','self','','',[['自己','oneself'],['自行车','bicycle']],'我自己穿衣服。','I put on my clothes by myself.'],
+ ['行','xíng','walk; OK','','行走',[['行走','walk'],['自行车','bicycle']],'我会骑自行车。','I can ride a bicycle.'],
+ ['车','chē','vehicle','🚗','',[['汽车','car'],['火车','train']],'爸爸开车送我上学。','Dad drives me to school.']],
+ '',[['冰块','冰','病了','病'],['自己','自','四个','四'],['行走','行','星星','星'],['汽车','车','吃饭','吃']],
+ {chars:['冰','行','你','目','日'],rules:[['从左到右','冰行你'],['先外后内再封口','目日']]},
+ {title:'山行',author:'（唐）杜牧',lines:['远上寒山石径斜，','白云生处有人家。','停车坐爱枫林晚，','霜叶红于二月花。'],
+  en:'A stone path winds up the cold mountain; where white clouds rise there are homes. I stop my carriage because I love the maple woods at dusk; the frosted leaves are redder than spring flowers.'});
+mk('y4','语文园地四',[
+ ['晚','wǎn','evening; late','🌆','',[['晚上','evening'],['晚饭','dinner']],'晚上我和爸爸一起看书。','In the evening Dad and I read together.'],
+ ['昨','zuó','yesterday','','',[['昨天','yesterday'],['昨晚','last night']],'昨天下了一场大雨。','It rained hard yesterday.'],
+ ['今','jīn','now; today','','',[['今天','today'],['今年','this year']],'今天是星期一。','Today is Monday.'],
+ ['明','míng','bright','','',[['明天','tomorrow'],['明亮','bright']],'明天我们去动物园。','Tomorrow we are going to the zoo.'],
+ ['个','gè','(measure word)','','',[['一个','one (of something)'],['个子','height']],'我有一个好朋友。','I have a good friend.'],
+ ['这','zhè','this','','',[['这里','here'],['这个','this one']],'这是我的书包。','This is my schoolbag.'],
+ ['去','qù','go','','',[['出去','go out'],['去年','last year']],'我们去公园玩吧。',"Let's go play in the park."],
+ ['年','nián','year','🎆','',[['新年','New Year'],['今年','this year']],'新年快乐！','Happy New Year!']],
+ '个去',[['晚上','晚','完了','完'],['昨天','昨','坐下','坐'],['今天','今','进来','进'],['明亮','明','您好','您'],['这个','这','车子','车'],['出去','去','七个','七'],['新年','年','莲花','莲']],
+ {chars:['晚','明','你','个','人','三','二'],rules:[['从左到右','晚明你'],['先撇后捺','个人'],['从上到下','三二']]},
+ {title:'静夜思',author:'（唐）李白',lines:['床前明月光，','疑是地上霜。','举头望明月，','低头思故乡。'],
+  en:'Bright moonlight before my bed looks like frost on the ground. I lift my head to look at the bright moon, then lower it and miss my hometown.'});
+mk('r1','阅读 1',[
+ ['秋','qiū','autumn','🍂','',[['秋天','autumn'],['秋风','autumn wind']],'秋天到了，树叶黄了。','Autumn is here. The leaves turn yellow.'],
+ ['气','qì','air','','',[['天气','weather'],['生气','angry']],'今天天气很冷。','It is cold today.'],
+ ['了','le','(shows a change or completion)','','好了',[['好了','done; ready'],['来了','coming']],'妈妈回来了。','Mom is back.','了'],
+ ['树','shù','tree','🌳','',[['大树','big tree'],['树林','woods']],'小鸟在大树上唱歌。','Little birds sing in the big tree.'],
+ ['叶','yè','leaf','🍃','',[['树叶','leaf'],['叶子','leaf']],'一片树叶落下来了。','A leaf falls down.'],
+ ['黄','huáng','yellow','🟡','',[['黄色','yellow'],['金黄','golden']],'香蕉是黄色的。','Bananas are yellow.'],
+ ['片','piàn','piece; slice','','',[['一片','a piece'],['卡片','card']],'我做了一张生日卡片。','I made a birthday card.'],
+ ['从','cóng','from','','',[['从前','once upon a time'],['从来','always']],'从前有一座山。','Once upon a time there was a mountain.'],
+ ['来','lái','come','','',[['来到','arrive'],['回来','come back']],'快来看，小鸟飞来了！','Come look, a little bird is flying over!'],
+ ['飞','fēi','fly','✈️','',[['飞机','airplane'],['起飞','take off']],'飞机飞得又高又远。','The plane flies high and far.']],
+ '了子大人',[['秋天','秋','足球','球'],['天气','气','七个','七'],['大树','树','叔叔','叔'],['树叶','叶','爷爷','爷'],['黄色','黄','红色','红'],['从前','从','虫子','虫'],['回来','来','奶奶','奶'],['飞机','飞','黑色','黑']],
+ {chars:['秋','树','叶','从','人','八'],rules:[['从左到右','秋树叶从'],['先撇后捺','人八']]},
+ {title:'望庐山瀑布',author:'（唐）李白',lines:['日照香炉生紫烟，','遥看瀑布挂前川。','飞流直下三千尺，','疑是银河落九天。'],
+  en:'The sun lights Incense Burner Peak and purple mist rises; far off, a waterfall hangs over the river. It flies straight down three thousand feet, as if the Milky Way were falling from the sky.'});
+mk('r2','阅读 2',[
+ ['江','jiāng','river','','',[['长江','Yangtze River'],['江水','river water']],'长江是中国最长的河。','The Yangtze is the longest river in China.'],
+ ['南','nán','south','','',[['南方','the south'],['南瓜','pumpkin']],'小鸟秋天飞到南方去。','Birds fly south in autumn.'],
+ ['可','kě','can; may','','',[['可以','may; can'],['可爱','cute']],'小熊猫真可爱。','The red panda is so cute.'],
+ ['采','cǎi','pick','','',[['采花','pick flowers'],['采果子','pick fruit']],'小蜜蜂在采花蜜。','The little bee is collecting nectar.'],
+ ['莲','lián','lotus','🪷','',[['莲花','lotus flower'],['莲叶','lotus leaf']],'池塘里开满了莲花。','The pond is full of lotus flowers.'],
+ ['戏','xì','play; show','','',[['游戏','game'],['戏水','play in water']],'我们一起玩游戏。',"Let's play a game together."],
+ ['间','jiān','between; room','','',[['中间','middle'],['房间','room']],'我的房间很干净。','My room is very clean.'],
+ ['东','dōng','east','🌅','',[['东方','the east'],['东西','thing']],'太阳从东方升起。','The sun rises in the east.'],
+ ['北','běi','north','🧭','',[['北方','the north'],['北京','Beijing']],'北京在中国的北方。','Beijing is in northern China.']],
+ '可叶东西',[['长江','江','讲话','讲'],['南方','南','蓝色','蓝'],['可以','可','哥哥','哥'],['采花','采','青菜','菜'],['莲花','莲','新年','年'],['游戏','戏','洗手','洗'],['东方','东','动物','动'],['北方','北','杯子','杯']],
+ {chars:['江','北','你','间','月'],rules:[['从左到右','江北你'],['先外后内','间月']]},
+ {title:'江南',author:'汉乐府',lines:['江南可采莲，','莲叶何田田。','鱼戏莲叶间。','鱼戏莲叶东，','鱼戏莲叶西，','鱼戏莲叶南，','鱼戏莲叶北。'],
+  en:'In the south we can pick lotus; the lotus leaves are thick and round. Fish play among the leaves: to the east, the west, the south and the north.'});
+mk('r3','阅读 3',[
+ ['的','de','(shows belonging)','','我的',[['我的','my; mine'],['好的','OK']],'这是我的小狗。','This is my puppy.','的'],
+ ['家','jiā','home; family','🏠','',[['家人','family'],['回家','go home']],'放学了，我们回家吧。',"School is over. Let's go home."],
+ ['鸡','jī','chicken','🐔','',[['小鸡','chick'],['鸡蛋','egg']],'小鸡叽叽叽地叫。','The chicks go cheep cheep.'],
+ ['竹','zhú','bamboo','🎋','',[['竹子','bamboo'],['竹叶','bamboo leaf']],'大熊猫爱吃竹子。','Giant pandas love to eat bamboo.'],
+ ['牙','yá','tooth','🦷','',[['牙齿','tooth'],['刷牙','brush teeth']],'我每天早晚刷牙。','I brush my teeth every morning and night.'],
+ ['用','yòng','use','','',[['用心','carefully'],['有用','useful']],'我用笔写字。','I write with a pen.'],
+ ['几','jǐ','how many; a few','','几个',[['几个','how many'],['几天','a few days']],'你家有几口人？','How many people are in your family?'],
+ ['步','bù','step','👣','',[['跑步','run'],['散步','take a walk']],'晚饭后我们去散步。','We take a walk after dinner.'],
+ ['没','méi','not; have not','','没有',[['没有','do not have'],['没关系',"it's OK"]],'没关系，我们再来一次。',"It's OK. Let's try again."],
+ ['参','cān','join','','参加',[['参加','take part'],['参观','visit']],'我参加了画画比赛。','I took part in a drawing contest.'],
+ ['加','jiā','add','➕','',[['加油','come on!'],['参加','take part']],'加油！你一定行。','Come on! You can do it.']],
+ '竹马牙用几',[['家人','家','夏天','夏'],['小鸡','鸡','几个','几'],['竹子','竹','足球','足'],['牙齿','牙','鸭子','鸭'],['有用','用','游泳','泳'],['跑步','步','葡萄','葡'],['没有','没','美丽','美']],
+ {chars:['竹','鸡','你','家','三'],rules:[['从左到右','竹鸡你'],['从上到下','家三']]},
+ {title:'惠崇春江晚景',author:'（宋）苏轼',lines:['竹外桃花三两枝，','春江水暖鸭先知。','蒌蒿满地芦芽短，','正是河豚欲上时。'],
+  en:'Beyond the bamboo, two or three peach branches bloom; the ducks are first to know the spring river is warm. Wild herbs cover the ground and reed shoots are short: just the time pufferfish swim upriver.'});
+mk('r4','阅读 4',[
+ ['鸟','niǎo','bird','🐦','',[['小鸟','little bird'],['鸟窝','nest']],'树上有一个鸟窝。','There is a nest in the tree.'],
+ ['说','shuō','speak; say','','说话',[['说话','talk'],['听说','hear that']],'上课不要说话。','Do not talk during class.'],
+ ['是','shì','is; yes','','',[['是的','yes'],['还是','or']],'我是一年级的学生。','I am a first-grade student.'],
+ ['春','chūn','spring','🌱','',[['春天','spring'],['春节','Spring Festival']],'春节我们吃饺子。','We eat dumplings at Spring Festival.'],
+ ['青','qīng','green; blue','','',[['青草','green grass'],['青蛙','frog']],'山上长满了青草。','The hills are covered with green grass.'],
+ ['蛙','wā','frog','🐸','',[['青蛙','frog'],['蛙泳','breaststroke']],'青蛙呱呱地叫。','The frog croaks.'],
+ ['夏','xià','summer','☀️','',[['夏天','summer'],['初夏','early summer']],'夏天我们去海边游泳。','In summer we swim at the beach.'],
+ ['着','zhe','(shows an ongoing action)','','看着',[['看着','looking at'],['笑着','smiling']],'妈妈笑着说：“真棒！”','Mom says with a smile, "Great job!"','着'],
+ ['皮','pí','skin','','',[['皮球','ball'],['调皮','naughty']],'我和弟弟拍皮球。','My brother and I bounce a ball.'],
+ ['地','de','(adds -ly to a word)','','慢慢地',[['慢慢地','slowly'],['高兴地','happily']],'小乌龟慢慢地爬。','The little turtle crawls slowly.','地'],
+ ['就','jiù','then; right away','','',[['就是','exactly'],['马上就','right away']],'我马上就来。',"I'm coming right away."],
+ ['冬','dōng','winter','⛄','',[['冬天','winter'],['冬瓜','winter melon']],'冬天下雪了。','It snows in winter.']],
+ '四小鸟是天',[['说话','说','坐下','坐'],['是的','是','四个','四'],['春天','春','村子','村'],['青草','青','请坐','请'],['青蛙','蛙','娃娃','娃'],['夏天','夏','小虾','虾'],['马上就','就','九个','九'],['冬天','冬','动物','动']],
+ {chars:['说','蛙','地','你','春','夏','三'],rules:[['从左到右','说蛙地你'],['从上到下','春夏三']]},
+ {title:'春晓',author:'（唐）孟浩然',lines:['春眠不觉晓，','处处闻啼鸟。','夜来风雨声，','花落知多少。'],
+  en:'Sleeping in spring, I do not notice the dawn; everywhere I hear birds singing. Last night came the sound of wind and rain; how many flowers have fallen?'});
+mk('y5','语文园地五',[
+ ['男','nán','male','','',[['男孩','boy'],['男生','boy student']],'我们班有十个男生。','There are ten boys in our class.'],
+ ['女','nǚ','female','','',[['女孩','girl'],['女儿','daughter']],'她是一个可爱的女孩。','She is a cute girl.'],
+ ['关','guān','close; turn off','','',[['关门','close the door'],['关心','care about']],'出门要关灯。','Turn off the lights when you go out.'],
+ ['正','zhèng','straight; right','','',[['正在','in the middle of'],['正方形','square']],'我正在吃早饭。','I am eating breakfast right now.'],
+ ['反','fǎn','opposite','','',[['反面','back side'],['相反','opposite']],'大的反义词是小。','The opposite of big is small.'],
+ ['先','xiān','first','','',[['先生','Mr.'],['首先','first of all']],'先洗手，再吃饭。','Wash your hands first, then eat.'],
+ ['后','hòu','after; behind','','',[['后面','behind'],['以后','later']],'我坐在妈妈后面。','I sit behind Mom.'],
+ ['内','nèi','inside','','',[['内心','heart; inner self'],['室内','indoors']],'下雨了，我们在室内玩。',"It's raining, so we play indoors."],
+ ['外','wài','outside','','',[['外面','outside'],['外婆','grandma (mom\'s mom)']],'外面在下雪。',"It's snowing outside."]],
+ '女开关先',[['男生','男','蓝色','蓝'],['女孩','女','绿色','绿'],['关门','关','广场','广'],['正在','正','整齐','整'],['反面','反','吃饭','饭'],['先生','先','新年','新'],['后面','后','猴子','猴'],['室内','内','眼泪','泪']],
+ {chars:['内','月','外','你','男','三'],rules:[['先外后内','内月'],['从左到右','外你'],['从上到下','男三']]},
+ {title:'凉州词',author:'（唐）王之涣',lines:['黄河远上白云间，','一片孤城万仞山。','羌笛何须怨杨柳，','春风不度玉门关。'],
+  en:'The Yellow River climbs far into the white clouds; a lonely fort stands among towering mountains. Why should the flute mourn the willow? The spring wind never reaches the Jade Gate Pass.'});
+mk('s5','识字 5',[
+ ['对','duì','correct; facing','','',[['对了','right'],['对面','opposite side']],'你说得对。','You are right.'],
+ ['歌','gē','song','🎵','',[['唱歌','sing'],['儿歌','nursery rhyme']],'我们一起唱儿歌。',"Let's sing a nursery rhyme together."],
+ ['雨','yǔ','rain','🌧️','',[['下雨','to rain'],['雨伞','umbrella']],'下雨了，快打开雨伞。',"It's raining. Open the umbrella."],
+ ['风','fēng','wind','🌬️','',[['大风','strong wind'],['风筝','kite']],'春天我们去放风筝。','In spring we go fly kites.'],
+ ['虫','chóng','insect','🐛','',[['虫子','bug'],['昆虫','insect']],'小虫子在叶子上爬。','A little bug crawls on the leaf.'],
+ ['清','qīng','clear','','',[['清水','clear water'],['清早','early morning']],'河水清清的。','The river water is clear.'],
+ ['绿','lǜ','green','🟢','绿色',[['绿色','green'],['绿叶','green leaf']],'春天，小草绿了。','In spring the grass turns green.'],
+ ['桃','táo','peach','🍑','',[['桃子','peach'],['桃花','peach blossom']],'桃花开了，粉红粉红的。','The peach blossoms are out, all pink.'],
+ ['红','hóng','red','🔴','',[['红色','red'],['红花','red flower']],'我的新衣服是红色的。','My new clothes are red.']],
+ '云雨虫山水',[['唱歌','歌','可以','可'],['下雨','雨','小鱼','鱼'],['大风','风','开花','花'],['虫子','虫','从前','从'],['清水','清','请坐','请'],['绿色','绿','马路','路'],['桃子','桃','跳绳','跳'],['红色','红','黄色','黄']],
+ {chars:['山','水','小','云','三','二'],rules:[['先中间后两边','山水小'],['从上到下','云三二']]},
+ {title:'春夜喜雨（节选）',author:'（唐）杜甫',lines:['好雨知时节，','当春乃发生。','随风潜入夜，','润物细无声。'],
+  en:'Good rain knows its season; it comes just as spring arrives. It slips in with the wind at night and softens everything without a sound.'});
+mk('s6','识字 6',[
+ ['力','lì','strength','💪','',[['力气','strength'],['用力','push hard']],'哥哥的力气很大。','My big brother is very strong.'],
+ ['尖','jiān','pointed','','',[['尖尖的','pointy'],['笔尖','pen tip']],'铅笔的笔尖尖尖的。','The pencil tip is pointy.'],
+ ['尘','chén','dust','','',[['灰尘','dust'],['尘土','dirt and dust']],'桌子上有一层灰尘。','There is a layer of dust on the table.'],
+ ['众','zhòng','crowd','','',[['观众','audience'],['众人','everyone']],'观众为我们鼓掌。','The audience claps for us.'],
+ ['双','shuāng','pair','🧦','',[['一双','a pair'],['双手','both hands']],'我有一双新鞋。','I have a new pair of shoes.'],
+ ['林','lín','woods','🌲','',[['树林','woods'],['森林','forest']],'树林里有很多小鸟。','There are many birds in the woods.'],
+ ['森','sēn','forest','','',[['森林','forest']],'森林里住着很多动物。','Many animals live in the forest.'],
+ ['不','bù','not','','',[['不是','is not'],['不要','do not']],'我不喜欢下雨天。','I do not like rainy days.'],
+ ['条','tiáo','(measure word for long things)','','',[['一条','one (long thing)'],['面条','noodles']],'我爱吃妈妈做的面条。','I love the noodles Mom makes.'],
+ ['心','xīn','heart','❤️','',[['开心','happy'],['小心','be careful']],'过马路要小心。','Be careful when you cross the street.'],
+ ['金','jīn','gold','🥇','',[['金色','golden'],['金鱼','goldfish']],'我家有两条金鱼。','We have two goldfish at home.']],
+ '力男土木心',[['力气','力','你好','你'],['笔尖','尖','见面','见'],['观众','众','中间','中'],['双手','双','山上','山'],['树林','林','您好','您'],['森林','森','生日','生'],['开心','心','星星','星'],['金色','金','眼睛','睛']],
+ {chars:['林','双','你','木','十'],rules:[['从左到右','林双你'],['先横后竖','木十']]},
+ {title:'所见',author:'（清）袁枚',lines:['牧童骑黄牛，','歌声振林樾。','意欲捕鸣蝉，','忽然闭口立。'],
+  en:'A cowherd boy rides a yellow ox; his singing rings through the woods. Wanting to catch a chirping cicada, he suddenly stops singing and stands still.'});
+mk('s7','识字 7',[
+ ['包','bāo','bag; wrap','🎒','',[['书包','schoolbag'],['面包','bread']],'我早上吃面包。','I eat bread in the morning.'],
+ ['尺','chǐ','ruler','📏','',[['尺子','ruler'],['直尺','straight ruler']],'我用尺子画直线。','I draw a straight line with a ruler.'],
+ ['作','zuò','do; work','','',[['作业','homework'],['工作','work']],'妈妈在工作。','Mom is working.'],
+ ['业','yè','work; study','','',[['作业','homework'],['毕业','graduate']],'我写完作业了。','I finished my homework.'],
+ ['笔','bǐ','pen','🖊️','',[['铅笔','pencil'],['笔盒','pencil box']],'我的笔盒里有三支笔。','My pencil box has three pens.'],
+ ['刀','dāo','knife','✂️','',[['小刀','small knife'],['剪刀','scissors']],'用剪刀要小心。','Be careful with scissors.'],
+ ['宝','bǎo','treasure','💎','',[['宝贝','darling; treasure'],['宝宝','baby']],'宝宝睡着了。','The baby fell asleep.'],
+ ['贝','bèi','shell','🐚','',[['贝壳','seashell'],['宝贝','treasure']],'我在海边捡贝壳。','I pick up shells at the beach.'],
+ ['少','shǎo','few; little','','',[['多少','how many'],['很少','very few']],'这里的人很少。','There are very few people here.'],
+ ['课','kè','lesson; class','','',[['上课','class starts'],['下课','class ends']],'下课了，我们去玩吧。',"Class is over. Let's go play."],
+ ['早','zǎo','early','🌄','',[['早上','morning'],['早饭','breakfast']],'早上好！','Good morning!']],
+ '尺本刀不少',[['书包','包','跑步','跑'],['尺子','尺','吃饭','吃'],['作业','作','昨天','昨'],['铅笔','笔','皮球','皮'],['剪刀','刀','到了','到'],['宝贝','宝','报纸','报'],['多少','少','小鸟','小'],['早上','早','草地','草']],
+ {chars:['宝','早','三','你','他'],rules:[['从上到下','宝早三'],['从左到右','你他']]},
+ {title:'咏柳',author:'（唐）贺知章',lines:['碧玉妆成一树高，','万条垂下绿丝绦。','不知细叶谁裁出，','二月春风似剪刀。'],
+  en:'The willow is dressed in jade green; ten thousand branches hang like green silk ribbons. Who cut out these fine leaves? The spring wind of February, sharp as scissors.'});
+mk('s8','识字 8',[
+ ['升','shēng','rise','','',[['上升','go up'],['升旗','raise the flag']],'太阳升起来了。','The sun has risen.'],
+ ['国','guó','country','','',[['中国','China'],['国家','country']],'中国在亚洲。','China is in Asia.'],
+ ['旗','qí','flag','🚩','',[['国旗','national flag'],['红旗','red flag']],'操场上有一面国旗。','There is a flag on the playground.'],
+ ['中','zhōng','middle','','',[['中间','middle'],['中文','Chinese']],'我坐在中间。','I sit in the middle.'],
+ ['们','men','(makes a plural for people)','','我们',[['我们','we'],['你们','you all']],'同学们，早上好！','Good morning, everyone!','们'],
+ ['声','shēng','sound','🔊','',[['声音','sound'],['大声','loudly']],'请大声读课文。','Please read the text aloud.'],
+ ['起','qǐ','rise; get up','','',[['起床','get up'],['一起','together']],'我七点起床。','I get up at seven.'],
+ ['多','duō','many','','',[['很多','a lot'],['多少','how many']],'公园里有很多花。','There are many flowers in the park.'],
+ ['么','me','(in 什么 what)','','什么',[['什么','what'],['怎么','how']],'你在做什么？','What are you doing?','么'],
+ ['向','xiàng','toward','','',[['方向','direction'],['向前','forward']],'大家向前走。','Everyone walks forward.'],
+ ['立','lì','stand','','',[['立正','stand at attention'],['站立','stand']],'听到口令，我们立正站好。','When we hear the command, we stand at attention.']],
+ '中五风立正',[['上升','升','山上','山'],['中国','国','果子','果'],['国旗','旗','七个','七'],['声音','声','绳子','绳'],['起床','起','骑车','骑'],['很多','多','花朵','朵'],['方向','向','想家','想'],['立正','立','你好','你']],
+ {chars:['国','四','日','立','三','二'],rules:[['先外后内再封口','国四日'],['从上到下','立三二']]},
+ {title:'枫桥夜泊',author:'（唐）张继',lines:['月落乌啼霜满天，','江枫渔火对愁眠。','姑苏城外寒山寺，','夜半钟声到客船。'],
+  en:'The moon sets, crows caw, and frost fills the sky; I lie awake by the river maples and fishing lights. From Cold Mountain Temple outside Suzhou, the midnight bell rings out to my boat.'});
+mk('y6','语文园地六',[
+ ['老','lǎo','old','','',[['老师','teacher'],['老人','elderly person']],'老师教我们写字。','The teacher teaches us to write.'],
+ ['师','shī','teacher','','',[['老师','teacher'],['厨师','chef']],'我长大想当厨师。','When I grow up I want to be a chef.'],
+ ['工','gōng','work','','',[['工人','worker'],['工作','work']],'工人在修路。','Workers are fixing the road.'],
+ ['厂','chǎng','factory','🏭','',[['工厂','factory'],['厂房','factory building']],'这个工厂做玩具。','This factory makes toys.'],
+ ['医','yī','medicine','🩺','',[['医生','doctor'],['医院','hospital']],'医生给我看病。','The doctor checks on me.'],
+ ['院','yuàn','courtyard','','',[['医院','hospital'],['院子','yard']],'院子里有一棵大树。','There is a big tree in the yard.'],
+ ['生','shēng','be born; student','','',[['学生','student'],['生日','birthday']],'我是小学生。','I am a primary-school student.'],
+ ['门','mén','door','🚪','',[['开门','open the door'],['门口','doorway']],'请你关上门。','Please close the door.'],
+ ['卫','wèi','guard','','',[['卫生','hygiene'],['门卫','doorkeeper']],'我们要讲卫生。','We should keep clean.']],
+ '工厂门卫',[['老人','老','小鸟','鸟'],['老师','师','四个','四'],['工作','工','空气','空'],['工厂','厂','唱歌','唱'],['医生','医','椅子','椅'],['医院','院','远方','远'],['学生','生','森林','森'],['开门','门','明天','明']],
+ {chars:['问','月','院','师','十','木'],rules:[['先外后内','问月'],['从左到右','院师'],['先横后竖','十木']]},
+ {title:'回乡偶书',author:'（唐）贺知章',lines:['少小离家老大回，','乡音无改鬓毛衰。','儿童相见不相识，','笑问客从何处来。'],
+  en:'I left home young and return old; my accent has not changed, but my hair has thinned. The children see me but do not know me; smiling, they ask where this guest has come from.'});
+mk('r5','阅读 5',[
+ ['船','chuán','boat','⛵','',[['小船','small boat'],['帆船','sailboat']],'河上有一条小船。','There is a small boat on the river.'],
+ ['弯','wān','curved; bend','','',[['弯弯','curved'],['弯腰','bend over']],'弯弯的月亮像小船。','The curved moon looks like a little boat.'],
+ ['儿','ér','child','','',[['儿子','son'],['女儿','daughter']],'她是妈妈的女儿。',"She is Mom's daughter."],
+ ['两','liǎng','two','','',[['两个','two of them'],['两天','two days']],'我有两个好朋友。','I have two good friends.'],
+ ['头','tóu','head','','',[['头发','hair'],['点头','nod']],'妹妹的头发长长的。','My little sister has long hair.'],
+ ['在','zài','at; in','','',[['现在','now'],['在家','at home']],'我现在在家。',"I'm at home now."],
+ ['里','lǐ','inside','','',[['家里','at home'],['里面','inside']],'书包里有什么？',"What's in the schoolbag?"],
+ ['看','kàn','look','👀','',[['看书','read'],['好看','good-looking']],'这本书真好看。','This book is really good.'],
+ ['见','jiàn','see','','',[['看见','see'],['再见','goodbye']],'老师，再见！','Goodbye, teacher!'],
+ ['闪','shǎn','flash','✨','',[['闪光','flash'],['一闪一闪','twinkle']],'星星一闪一闪亮晶晶。','Twinkle, twinkle, little star.']],
+ '月儿头里见',[['小船','船','穿衣','穿'],['弯弯','弯','玩具','玩'],['女儿','儿','耳朵','耳'],['两个','两','月亮','亮'],['里面','里','你好','你'],['看书','看','可以','可'],['再见','见','剪刀','剪'],['一闪一闪','闪','山上','山']],
+ {chars:['儿','川','你','月','问','里','三'],rules:[['从左到右','儿川你'],['先外后内','月问'],['从上到下','里三']]},
+ {title:'绝句',author:'（唐）杜甫',lines:['两个黄鹂鸣翠柳，','一行白鹭上青天。','窗含西岭千秋雪，','门泊东吴万里船。'],
+  en:'Two orioles sing in the green willow; a line of white egrets flies up into the blue sky. My window frames the snowy western peaks; at my door is moored a boat from faraway Dongwu.'});
+mk('r6','阅读 6',[
+ ['影','yǐng','shadow; image','','',[['影子','shadow'],['电影','movie']],'我们去看电影吧。',"Let's go see a movie."],
+ ['前','qián','front','','',[['前面','in front'],['以前','before']],'学校就在前面。','The school is just ahead.'],
+ ['常','cháng','often','','',[['常常','often'],['经常','often']],'我常常帮妈妈做家务。','I often help Mom with chores.'],
+ ['黑','hēi','black','⚫','',[['黑色','black'],['黑板','blackboard']],'老师在黑板上写字。','The teacher writes on the blackboard.'],
+ ['狗','gǒu','dog','🐶','',[['小狗','puppy'],['狗狗','doggy']],'小狗汪汪叫。','The puppy barks.'],
+ ['左','zuǒ','left','⬅️','',[['左边','left side'],['左手','left hand']],'我用左手拿杯子。','I hold the cup with my left hand.'],
+ ['右','yòu','right','➡️','',[['右边','right side'],['右手','right hand']],'我用右手写字。','I write with my right hand.'],
+ ['它','tā','it','','',[['它们','they (animals or things)'],['它的','its']],'我有一只猫，它很可爱。','I have a cat. It is very cute.'],
+ ['好','hǎo','good','👍','',[['你好','hello'],['好人','good person']],'这个主意真好。','This idea is great.'],
+ ['朋','péng','friend','','',[['朋友','friend']],'朋友们一起玩。','The friends play together.'],
+ ['友','yǒu','friend','','',[['朋友','friend'],['友好','friendly']],'小明对大家很友好。','Xiaoming is friendly to everyone.']],
+ '在我左右',[['影子','影','英语','英'],['前面','前','铅笔','铅'],['常常','常','唱歌','唱'],['黑色','黑','飞机','飞'],['小狗','狗','门口','口'],['左边','左','坐下','坐'],['右边','右','有用','有'],['你好','好','号码','号']],
+ {chars:['好','朋','你','三','二','人','八'],rules:[['从左到右','好朋你'],['从上到下','三二'],['先撇后捺','人八']]},
+ {title:'黄鹤楼送孟浩然之广陵',author:'（唐）李白',lines:['故人西辞黄鹤楼，','烟花三月下扬州。','孤帆远影碧空尽，','唯见长江天际流。'],
+  en:'My old friend says goodbye at Yellow Crane Tower and sails down to Yangzhou in the misty, flowering third month. His lone sail fades into the blue sky; I see only the Yangtze flowing to the edge of heaven.'});
+mk('r7','阅读 7',[
+ ['件','jiàn','(measure word for items)','','',[['一件','one (item)'],['文件','document']],'我有一件新衣服。','I have a new piece of clothing.'],
+ ['有','yǒu','have','','',[['没有','do not have'],['有趣','interesting']],'我有一只小猫。','I have a kitten.'],
+ ['和','hé','and','','',[['我和你','you and me'],['和平','peace']],'我和妹妹一起画画。','My little sister and I draw together.'],
+ ['做','zuò','do; make','','',[['做饭','cook'],['做作业','do homework']],'爸爸在做饭。','Dad is cooking.'],
+ ['也','yě','also','','',[['也是','also is'],['也有','also have']],'我也喜欢小猫。','I like kittens too.'],
+ ['办','bàn','do; handle','','',[['办法','way; method'],['怎么办','what to do']],'我想到了一个好办法。','I thought of a good idea.'],
+ ['到','dào','arrive','','',[['到家','arrive home'],['看到','see']],'我们到学校了。','We have arrived at school.'],
+ ['又','yòu','again; both','','',[['又是','again'],['又大又红','big and red']],'苹果又大又红。','The apple is big and red.'],
+ ['才','cái','just; only then','','',[['刚才','just now'],['才能','talent']],'我刚才吃了饭。','I just ate.'],
+ ['能','néng','can','','',[['能够','be able to'],['能干','capable']],'我能自己穿鞋。','I can put on my shoes by myself.']],
+ '和也又才',[['一件','件','前面','前'],['有用','有','右边','右'],['我和你','和','喝水','喝'],['做饭','做','昨天','昨'],['也是','也','爷爷','爷'],['办法','办','班级','班'],['到家','到','大刀','刀'],['能够','能','冷水','冷']],
+ {chars:['件','和','做','你','三','二'],rules:[['从左到右','件和做你'],['从上到下','三二']]},null);
+mk('y7','语文园地七',[
+ ['爷','yé','grandpa','👴','',[['爷爷','grandpa'],['老爷爷','old man']],'爷爷每天早上去散步。','Grandpa takes a walk every morning.'],
+ ['奶','nǎi','grandma; milk','👵','',[['奶奶','grandma'],['牛奶','milk']],'我每天喝一杯牛奶。','I drink a glass of milk every day.'],
+ ['叔','shū','uncle','','',[['叔叔','uncle']],'叔叔送我一本书。','My uncle gave me a book.'],
+ ['姐','jiě','older sister','👧','',[['姐姐','big sister'],['小姐姐','big girl']],'姐姐教我跳绳。','My big sister teaches me to jump rope.'],
+ ['妹','mèi','younger sister','','',[['妹妹','little sister'],['姐妹','sisters']],'妹妹今年三岁。','My little sister is three this year.']],
+ '爸妈',[['爷爷','爷','叶子','叶'],['奶奶','奶','来了','来'],['叔叔','叔','大树','树'],['姐姐','姐','节日','节'],['妹妹','妹','美丽','美']],
+ {chars:['奶','姐','妹','爷','三'],rules:[['从左到右','奶姐妹'],['从上到下','爷三']]},null);
+mk('r8','阅读 8',[
+ ['比','bǐ','compare','','',[['比赛','contest'],['比一比','compare']],'我们来比一比谁跑得快。',"Let's see who runs faster."],
+ ['尾','wěi','tail','','尾巴',[['尾巴','tail'],['结尾','ending']],'小猴子的尾巴长长的。',"The little monkey's tail is long."],
+ ['巴','bā','(in 尾巴 tail)','','',[['尾巴','tail'],['下巴','chin']],'小狗摇着尾巴。','The puppy wags its tail.'],
+ ['谁','shuí','who','','',[['是谁','who is it'],['谁的','whose']],'这是谁的书？','Whose book is this?'],
+ ['长','cháng','long','','很长',[['很长','very long'],['长短','length']],'长颈鹿的脖子很长。',"The giraffe's neck is very long.",'长'],
+ ['短','duǎn','short','','',[['短短','short'],['长短','length']],'小兔子的尾巴短短的。',"The bunny's tail is short."],
+ ['把','bǎ','hold; (handle)','','',[['一把','one (with a handle)'],['把手','handle']],'请把门关上。','Please close the door.'],
+ ['伞','sǎn','umbrella','☂️','',[['雨伞','umbrella'],['打伞','hold an umbrella']],'下雨了，我们打伞吧。',"It's raining. Let's use an umbrella."],
+ ['兔','tù','rabbit','🐰','',[['兔子','rabbit'],['小白兔','little white rabbit']],'小白兔爱吃萝卜。','The little white rabbit loves radishes.'],
+ ['最','zuì','most','','',[['最好','best'],['最多','most']],'我最喜欢画画。','I like drawing the most.'],
+ ['公','gōng','public; male','🐓','',[['公园','park'],['公鸡','rooster']],'公鸡喔喔叫。','The rooster crows.']],
+ '比巴长公',[['比赛','比','皮球','皮'],['下巴','巴','爸爸','爸'],['很长','长','唱歌','唱'],['雨伞','伞','山上','山'],['兔子','兔','土地','土'],['最好','最','嘴巴','嘴'],['公园','公','空气','空']],
+ {chars:['比','把','你','人','八','三','二'],rules:[['从左到右','比把你'],['先撇后捺','人八'],['从上到下','三二']]},
+ {title:'游子吟',author:'（唐）孟郊',lines:['慈母手中线，','游子身上衣。','临行密密缝，','意恐迟迟归。','谁言寸草心，','报得三春晖。'],
+  en:'The thread in a loving mother\'s hand becomes the coat her traveling son wears. Before he leaves she sews each stitch tight, afraid he will be slow to return. Who says a little blade of grass can ever repay the warm spring sun?'});
+mk('r9','阅读 9',[
+ ['喝','hē','drink','🥛','',[['喝水','drink water'],['喝汤','have soup']],'我每天喝牛奶。','I drink milk every day.'],
+ ['只','zhī','(measure word for animals)','','一只',[['一只','one (animal)'],['两只','two (animals)']],'树上有两只小鸟。','There are two birds in the tree.','只'],
+ ['处','chù','place','','到处',[['到处','everywhere'],['好处','benefit']],'春天到处都是花。','In spring there are flowers everywhere.','处'],
+ ['找','zhǎo','look for','🔍','',[['找到','find'],['寻找','search']],'我找到了我的铅笔。','I found my pencil.'],
+ ['着','zháo','(in 睡着 fall asleep)','','睡着',[['睡着','fall asleep'],['着急','worried']],'弟弟睡着了。','My little brother fell asleep.','着'],
+ ['许','xǔ','allow','','',[['许多','many'],['也许','maybe']],'天上有许多星星。','There are many stars in the sky.'],
+ ['石','shí','stone','🪨','',[['石头','stone'],['石桥','stone bridge']],'河边有很多小石头。','There are lots of little stones by the river.'],
+ ['出','chū','go out','','',[['出去','go out'],['出来','come out']],'太阳出来了。','The sun has come out.'],
+ ['法','fǎ','method','','',[['办法','way'],['方法','method']],'这个方法真好。','This method is really good.'],
+ ['放','fàng','put; let go','','',[['放学','school is out'],['放手','let go']],'放学后我去踢球。','After school I play soccer.'],
+ ['进','jìn','enter','','',[['进来','come in'],['进去','go in']],'请进！','Come in, please!'],
+ ['高','gāo','tall; high','','',[['高兴','happy'],['高山','high mountain']],'我今天很高兴。','I am very happy today.']],
+ '只多办石出',[['喝水','喝','河边','河'],['一只','只','手指','指'],['找到','找','早上','早'],['石头','石','四个','四'],['办法','法','发芽','发'],['放学','放','房子','房'],['进来','进','今天','今'],['高兴','高','考试','考']],
+ {chars:['喝','找','你','高','三'],rules:[['从左到右','喝找你'],['从上到下','高三']]},
+ {title:'寻隐者不遇',author:'（唐）贾岛',lines:['松下问童子，','言师采药去。','只在此山中，','云深不知处。'],
+  en:'Under the pine I ask the boy; he says his master has gone to gather herbs. He is somewhere on this mountain, but the clouds are too deep to know where.'});
+mk('r10','阅读 10',[
+ ['点','diǎn','dot; a little','','',[['一点','a little'],['点头','nod']],'我想吃一点水果。',"I'd like to eat a little fruit."],
+ ['数','shǔ','count','🔢','数一数',[['数一数','count'],['数数','count numbers']],'我们来数一数有几个苹果。',"Let's count how many apples there are.",'数'],
+ ['彩','cǎi','color','🌈','',[['彩色','colorful'],['彩虹','rainbow']],'雨后天上有彩虹。','After the rain there is a rainbow.'],
+ ['半','bàn','half','🌗','',[['一半','half'],['半天','half a day']],'我把苹果分给弟弟一半。','I gave my brother half of the apple.'],
+ ['空','kōng','sky; empty','','天空',[['天空','sky'],['空气','air']],'天空中飞着几只风筝。','Several kites fly in the sky.','空'],
+ ['问','wèn','ask','❓','',[['问题','question'],['请问','excuse me']],'我有一个问题。','I have a question.'],
+ ['回','huí','return','','',[['回家','go home'],['回来','come back']],'爸爸下班回家了。','Dad came home from work.'],
+ ['答','dá','answer','','回答',[['回答','answer'],['答案','answer key']],'请你回答这个问题。','Please answer this question.'],
+ ['方','fāng','square; direction','','',[['方向','direction'],['地方','place']],'这是一个好玩的地方。','This is a fun place.'],
+ ['久','jiǔ','a long time','','',[['很久','a long time'],['多久','how long']],'我等了很久。','I waited a long time.'],
+ ['更','gèng','even more','','更好',[['更好','better'],['更多','more']],'明天会更好。','Tomorrow will be even better.'],
+ ['长','zhǎng','grow','🌱','长大',[['长大','grow up'],['生长','grow']],'我长大了想当老师。','When I grow up I want to be a teacher.','长']],
+ '来半你有',[['一点','点','天上','天'],['彩色','彩','白菜','菜'],['一半','半','盘子','盘'],['天空','空','工人','工'],['问题','问','文字','文'],['回家','回','我会','会'],['回答','答','大人','大'],['长大','长','厂房','厂']],
+ {chars:['问','间','回','国','你','他'],rules:[['先外后内','问间'],['先外后内再封口','回国'],['从左到右','你他']]},
+ {title:'鹿柴',author:'（唐）王维',lines:['空山不见人，','但闻人语响。','返景入深林，','复照青苔上。'],
+  en:'On the empty mountain no one is seen, yet voices echo. Evening sunlight enters the deep woods and shines again on the green moss.'});
+mk('y8','语文园地八',[
+ ['牛','niú','cow; ox','🐮','',[['小牛','calf'],['牛奶','milk']],'牛奶是从奶牛来的。','Milk comes from dairy cows.'],
+ ['羊','yáng','sheep','🐑','',[['小羊','lamb'],['山羊','goat']],'小羊咩咩叫。','The lamb bleats.'],
+ ['爪','zhuǎ','claw; paw','🐾','爪子',[['爪子','paw; claw'],['鸡爪','chicken feet']],'小猫的爪子很尖。',"The kitten's claws are sharp.",'爪'],
+ ['元','yuán','first; yuan','','',[['元旦',"New Year's Day"],['一元','one yuan']],'一月一日是元旦。',"January 1st is New Year's Day."],
+ ['拼','pīn','put together','🧩','',[['拼音','pinyin'],['拼图','jigsaw puzzle']],'我和妈妈一起玩拼图。','Mom and I do a jigsaw puzzle together.'],
+ ['音','yīn','sound','🎶','',[['声音','sound'],['音乐','music']],'我喜欢听音乐。','I like listening to music.']],
+ '牛羊爪白',[['小牛','牛','柳树','柳'],['小羊','羊','样子','样'],['爪子','爪','抓住','抓'],['元旦','元','远方','远'],['拼音','拼','苹果','苹'],['音乐','音','英语','英']],
+ {chars:['拼','你','他','音','三','二'],rules:[['从左到右','拼你他'],['从上到下','音三二']]},
+ {title:'敕勒歌',author:'北朝民歌',lines:['敕勒川，阴山下。','天似穹庐，笼盖四野。','天苍苍，野茫茫，','风吹草低见牛羊。'],
+  en:'By the Chile River, below the Yin Mountains, the sky is like a great round tent over the open plains. The sky is so blue, the plains so wide; when the wind bends the grass, you see cattle and sheep.'});
+for(const l of MORE){l.title=l.chars.map(c=>c.z).join('');LESSONS[l.id]=l}
+/*END BATCHES*/
+let LID='s4',LES,CH,WRITE,SOUND,ORDER,POEM,TEXT,KEYS;
+function useLesson(id){
+ LID=LESSONS[id]?id:'s1';LES=LESSONS[LID];
+ CH=LES.chars;WRITE=LES.write;SOUND=LES.sound;ORDER=LES.order;POEM=LES.poem;TEXT=LES.text;KEYS=new Set(CH.map(c=>c.z));
+}
+{let s=null;try{s=localStorage.getItem('ryshh-lesson')}catch(e){}const h=location.hash.slice(1);useLesson(LESSONS[h]?h:(s||'s1'))}
+Object.assign(PIC,PIC2);
+const rb=(t,p)=>{const ps=p.split(' ');return [...t].map((c,i)=>`<ruby>${c}<rt>${ps[i]||''}</rt></ruby>`).join('')};
+const svg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${PIC[k]}</svg>`;
+const pic=c=>c.pic?svg(c.pic):c.em?`<span class="em" aria-hidden="true">${c.em}</span>`:'';
+const $=i=>document.getElementById(i);
+
+/* ---------- speech ---------- */
+let rate=1,src='device',tts=null,voices=[],zhName=null;
+try{zhName=localStorage.getItem('ryshh-zh-voice')}catch(e){}
+const zhList=()=>voices.filter(v=>/^(zh[-_]CN|cmn)/i.test(v.lang));
+const loadVoices=()=>{
+ try{voices=speechSynthesis.getVoices()}catch(e){voices=[]}
+ const zl=zhList(),good=/Tingting|Xiaoxiao|Yunxi|Lili|普通话|Mandarin/i;
+ if(!zl.some(v=>v.name===zhName))zhName=(zl.find(v=>good.test(v.name)&&/enhanced|premium|高/i.test(v.name))||zl.find(v=>good.test(v.name))||zl[0]||{}).name||null;
+ $('vsel').innerHTML=zl.map(v=>`<option${v.name===zhName?' selected':''}>${v.name.replace(/[<&]/g,'')}</option>`).join('')||'<option>（没有）</option>';
+ showVoice();
+};
+const pick=lang=>{
+ if(lang==='zh')return zhList().find(v=>v.name===zhName)||null;
+ const list=voices.filter(v=>/^en[-_]US/i.test(v.lang));
+ return list.find(v=>/Samantha|Aria|Jenny|Google US/i.test(v.name))||list[0]||null;
+};
+const showVoice=()=>{
+ const z=pick('zh');
+ $('vname').textContent=src==='claude'?'Claude 语音是现场生成的，每次读法会有差别':
+  z?'已固定用这个声音，每次读法都一样':'这台设备没找到普通话声音';
+};
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(text,lang){
+ return new Promise(res=>{
+  if(src==='claude'&&tts){
+   tts.speak(text,{language:lang==='zh'?'zh-CN':'en',rate}).then(res,res);return;
+  }
+  if(!('speechSynthesis' in window)){res();return}
+  if(!voices.length)loadVoices();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=rate;u.pitch=1;u.volume=1;
+  const v=pick(lang);if(v)u.voice=v;
+  u.onend=u.onerror=()=>res();
+  setTimeout(()=>speechSynthesis.speak(u),60);
+ });
+}
+const stop=()=>{try{speechSynthesis.cancel()}catch(e){}try{tts?.stop()}catch(e){}};
+
+/* ---------- progress / check-in ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const LS='ryshh-progress-v1';
+let days={},db=null,uid=null;
+try{days=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const fix=d=>{if(d&&!d.lessons){d.lessons={};if(d.parts)d.lessons.s4={parts:d.parts,heard:d.heard||[],lines:d.lines||[],score:d.score};delete d.parts;delete d.heard;delete d.lines;delete d.score}return d};
+Object.values(days).forEach(fix);
+const curDay=()=>days[today()]||(days[today()]={date:today(),lessons:{}});
+const cur=()=>{const d=curDay();return d.lessons[LID]||(d.lessons[LID]={parts:{},heard:[],lines:[]})};
+async function save(){
+ const d=curDay();d.updated=Date.now();
+ try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}
+ if(db&&uid){try{await db.doc(`data/users/${uid}/${d.date}`).set(d)}catch(e){}}
+ drawCheck();drawTabs();
+}
+function mark(part){const d=cur();if(!d.parts[part]){d.parts[part]=true;save()}}
+const lDone=x=>x&&x.parts&&x.parts.cards&&x.parts.text&&x.parts.quiz;
+const doneDay=d=>!!d&&Object.values(d.lessons||{}).some(lDone);
+function drawCheck(){
+ const out=[];let streak=0;
+ for(let i=6;i>=0;i--){
+  const t=new Date();t.setDate(t.getDate()-i);
+  const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  const on=doneDay(days[k]);
+  out.push(`<span class="day${on?' on':''}" title="${k}"><span>${t.getMonth()+1}/${t.getDate()}</span><i>${on?'✓':'·'}</i></span>`);
+ }
+ const t=new Date();
+ for(;;){const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(doneDay(days[k])){streak++;t.setDate(t.getDate()-1)}else if(streak===0&&k===today()){t.setDate(t.getDate()-1)}else break}
+ const d=cur(),n=['cards','text','quiz'].filter(p=>d.parts[p]).length;
+ $('check').innerHTML=out.join('')+`<span class="streak">${doneDay(days[today()])?'今天已打卡 ✓':`今天 ${n}/3 步`} · 连续 ${streak} 天</span>`;
+}
+
+/* ---------- tabs ---------- */
+const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 听一听'],['print','④ 写一写']];
+let tab='cards';
+function drawTabs(){
+ const d=cur();
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${(k==='print'?d.parts.write:d.parts[k])?' <span class="ok">✓</span>':''}</button>`).join('');
+}
+function show(k){
+ tab=k;stop();
+ TABS.forEach(([x])=>$('s-'+x).hidden=x!==k);drawTabs();
+ if(k==='quiz'&&!q.list)newQuiz();
+ if(k==='print')drawPreview();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)});
+
+/* ---------- step 1 cards ---------- */
+function drawHero(){
+ $('lsel').innerHTML=Object.values(LESSONS).map(l=>`<option value="${l.id}"${l.id===LID?' selected':''}>${l.name}　${l.title}</option>`).join('');
+ $('lsub').textContent=`一年级上册 · ${LES.name} · Grade 1, Book 1`;
+ $('ltitle').textContent=LES.title;
+ $('big4').innerHTML=CH.slice(0,4).map(c=>`<button data-say="${c.s||c.z}" data-z="${c.z}" aria-label="${c.z}">${pic(c)}<b>${c.z}</b></button>`).join('');
+ $('ncards').textContent=CH.length;$('nlines').textContent=TEXT.length;
+ document.title=`${LES.name} ${LES.title} · 双语点读`;
+}
+function switchLesson(id){
+ if(id===LID)return;stop();useLesson(id);try{localStorage.setItem('ryshh-lesson',LID)}catch(e){}
+ q.list=null;drawHero();drawCards();drawLines();drawTabs();drawCheck();show(tab);
+}
+$('lsel').addEventListener('change',e=>switchLesson(e.target.value));
+const ids=()=>Object.keys(LESSONS);
+$('prevL').addEventListener('click',()=>{const a=ids(),i=a.indexOf(LID);if(i>0)switchLesson(a[i-1])});
+$('nextL').addEventListener('click',()=>{const a=ids(),i=a.indexOf(LID);if(i<a.length-1)switchLesson(a[i+1])});
+function drawCards(){
+ const h=new Set(cur().heard);
+ $('cards').innerHTML=CH.map((c,i)=>`<div class="c${h.has(c.z)?' heard':''}" id="c${i}">
+  ${pic(c)||'<span class="em"></span>'}
+  <button class="ch" data-say="${c.s||c.z}" data-i="${i}">${c.z}${c.poly?`<small>多音字</small>`:''}</button>
+  <span><button class="pill en" data-en="${c.e}">EN ${c.e}</button></span>
+  <div class="row"><button class="pill" data-say="${c.w}" data-i="${i}"><span class="zh">${rb(c.w,c.wp)}</span></button><button class="pill en" data-en="${c.we}">EN ${c.we}</button></div>
+ </div>`).join('');
+}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-say]'),en=e.target.closest('[data-en]');
+ if(s){say(s.dataset.say,'zh');
+  if(s.dataset.i!==undefined||s.closest('#big4')){const z=s.dataset.i!==undefined?CH[+s.dataset.i].z:s.dataset.z;const d=cur();
+   if(!d.heard.includes(z)){d.heard.push(z);document.querySelectorAll('.c')[CH.findIndex(c=>c.z===z)]?.classList.add('heard');if(d.heard.length>=CH.length)d.parts.cards=true;save()}}}
+ else if(en)say(en.dataset.en,'en');
+});
+
+/* ---------- step 2 text ---------- */
+const PUNC=/[，。！？＿]/;
+const chars=t=>[...t].map(ch=>PUNC.test(ch)?`<span>${ch}</span>`:`<button data-ch="${ch}" class="${KEYS.has(ch)?'key':''}">${ch}</button>`).join('');
+function drawLines(){
+ const L=cur().lines;
+ $('lines').innerHTML=TEXT.map((s,i)=>`<div class="ln${L.includes(i)?' done':''}" id="ln${i}">
+  <p class="lab">${i+1} / ${TEXT.length} · <b class="key">${s.z}</b> 组词</p>
+  <div class="row">${s.w.map(([w,e])=>`<button class="pill" data-say="${w}"><span class="zh">${w}</span></button><button class="pill en" data-en="${e}">EN ${e}</button>`).join('')}</div>
+  <p class="lab">造句</p>
+  <div class="t">${chars(s.t)}</div><p class="e">${s.e}</p>
+  <div class="row"><button class="pill" data-play="${i}">▶ 读句子</button><button class="pill en" data-en="${s.e}">EN English</button></div>
+ </div>`).join('');
+}
+async function playLine(i){
+ const d=cur();const el=$('ln'+i);
+ el.querySelectorAll('.t button').forEach(b=>b.classList.add('hl'));
+ await say(TEXT[i].t,'zh');
+ el.querySelectorAll('.t button').forEach(b=>b.classList.remove('hl'));
+ if(!d.lines.includes(i)){d.lines.push(i);el.classList.add('done');if(d.lines.length>=TEXT.length)d.parts.text=true;save()}
+}
+$('lines').addEventListener('click',e=>{
+ const c=e.target.closest('[data-ch]'),p=e.target.closest('[data-play]');
+ if(c){say(c.dataset.ch,'zh');c.classList.add('hl');setTimeout(()=>c.classList.remove('hl'),700)}
+ else if(p)playLine(+p.dataset.play);
+});
+let reading=false;
+$('playAll').addEventListener('click',async()=>{if(reading){reading=false;stop();return}reading=true;for(let i=0;i<TEXT.length&&reading;i++)await playLine(i);reading=false});
+
+/* ---------- step 3 quiz ---------- */
+const q={mode:'zh'};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newQuiz(){q.list=shuf(CH);q.n=0;q.score=0;q.tries=0;nextQ()}
+function nextQ(){
+ if(q.n>=q.list.length){
+  $('quiz').innerHTML=`<p class="q">做完了！答对 ${q.score} / ${q.list.length}</p><p class="stars">${'★'.repeat(q.score)}${'☆'.repeat(q.list.length-q.score)}</p><button class="go" id="again">再来一次</button>`;
+  const d=cur();d.parts.quiz=true;d.score=Math.max(d.score||0,q.score);save();return;
+ }
+ const a=q.list[q.n];q.tries=0;
+ const pool=CH.length>=4?CH:[...CH,...Object.values(LESSONS).slice(0,ids().indexOf(LID)).flatMap(l=>l.chars).filter(c=>!KEYS.has(c.z))];
+ q.opts=shuf([a,...shuf(pool.filter(c=>c!==a)).slice(0,3)]);
+ $('quiz').innerHTML=`<div class="q">第 ${q.n+1} / ${q.list.length} 题 ${q.mode==='zh'?`<button class="go" id="hear">🔊 听</button>`:`<span>${a.e} <button class="ghost" data-en="${a.e}">EN 🔊</button></span>`}</div>
+  <div class="opts">${q.opts.map((c,i)=>`<button data-o="${i}" aria-label="${c.z}">${c.z}</button>`).join('')}</div><p class="msg" id="qmsg" aria-live="polite"></p>`;
+}
+$('quiz').addEventListener('click',async e=>{
+ if(e.target.closest('#again')){newQuiz();return}
+ if(e.target.closest('#hear')){const a=q.list[q.n];say(a.s||a.z,'zh');return}
+ const b=e.target.closest('[data-o]');if(!b||b.disabled)return;
+ const a=q.list[q.n],c=q.opts[+b.dataset.o];
+ if(c===a){b.classList.add('right');if(q.tries===0)q.score++;
+  document.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);
+  $('qmsg').textContent=`对！${a.z} — ${a.e}`;await say(a.w,'zh');setTimeout(()=>{q.n++;nextQ()},700)}
+ else{b.classList.add('wrong');b.disabled=true;q.tries++;$('qmsg').textContent=`这是“${c.z}”（${c.e}），再听一次`;await say(c.z,'zh')}
+});
+$('qmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;q.mode=b.dataset.m;
+ $('qmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));newQuiz()});
+
+/* ---------- step 4 print ---------- */
+const tzCell=(ch,kind)=>`<svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" fill="none" stroke="#d9412b" stroke-width="2"/><path d="M50 2v96M2 50h96M2 2l96 96M98 2 2 98" stroke="#d9412b" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>${kind?`<text x="50" y="80" text-anchor="middle" font-size="78" font-family="Kaiti SC,STKaiti,KaiTi,Noto Serif SC,serif" font-weight="700" fill="${kind==='solid'?'#1d1a14':'#cfcac0'}">${ch}</text>`:''}</svg>`;
+function sheets(){
+ const per=CH.length>8?12:8,pages=[];for(let i=0;i<CH.length;i+=per)pages.push(CH.slice(i,i+per));
+ const cards=pages.map((pg,k)=>`<section class="sheet"><h3>${LES.name} ${LES.title} · 字卡 Flash cards${pages.length>1?` (${k+1}/${pages.length})`:''}</h3><p class="sub">沿虚线剪开，正面读中文，家长可以考英文。</p>
+  <div class="fc${per>8?' fc3':''}">${pg.map(c=>`<div class="${pic(c)?'':'np'}">${pic(c)}<span><b>${c.z}</b><p>${c.e}</p><p>${c.w} · ${c.we}</p></span></div>`).join('')}</div></section>`).join('');
+ const all=Object.values(LESSONS).flatMap(l=>l.chars);
+ const tz=WRITE.map(z=>{const c=CH.find(x=>x.z===z)||all.find(x=>x.z===z)||{e:'',write:''};c.write=c.write||STROKES[z];return `<div class="tz"><div class="lb">${c.e.split(';')[0]}<br>${c.write} 笔</div>${tzCell(z,'solid')}${tzCell(z,'trace')}${tzCell(z,'trace')}${tzCell(z,'trace')}${tzCell('','')}${tzCell('','')}${tzCell('','')}${tzCell('','')}</div>`}).join('');
+ const L=[...CH.filter(c=>!c.e.startsWith('(')),...CH.filter(c=>c.e.startsWith('('))].slice(0,8),R=shuf(L);
+ const mt=L.map((c,i)=>`<span class="z">${c.z}</span><span class="w">${R[i].e.split(';')[0]}</span>`).join('');
+ const writeSheet=`<section class="sheet"><h3>${LES.name} · ${WRITE.length?'写一写':'连一连'} ${WRITE.length?'Trace and write':'Match'}</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
+  ${WRITE.length?`<p class="sub">先描灰色的字，再自己写。</p>${tz}<h3 style="margin-top:8mm">连一连 Match</h3>`:'<p class="sub">这一课书上没有要求写的字，先认一认、连一连。</p>'}<p class="sub">把汉字和英文连起来。</p><div class="mt">${mt}</div></section>`;
+ // Page 3: homework-style exercises for this lesson (no pinyin, per Qiu)
+ const red=(w,k)=>[...w].map(c=>c===k?`<span class="r">${c}</span>`:c).join('');
+ const pr=SOUND.map(([a,ka,b,kb])=>`<span>${red(a,ka)}<em>–</em>${[...b].map(c=>c===kb?`<u>${c}</u>`:c).join('')}</span>`).join('');
+ const so=ORDER.chars.map((c,i)=>`<span>${'①②③④⑤⑥⑦⑧'[i]}${c}</span>`).join('');
+ const rules=ORDER.rules.map(([r])=>`<p>${r}：<i></i></p>`).join('');
+ const ans=ORDER.rules.map(([r,cs])=>r+' '+[...cs].map(c=>'①②③④⑤⑥⑦⑧'[ORDER.chars.indexOf(c)]).join('')).join('；');
+ const redAll=t=>[...t].map(c=>KEYS.has(c)?`<span class="r">${c}</span>`:c).join('');
+ const poem=POEM?POEM.lines.map(l=>`<p>${redAll(l)}</p>`).join(''):'';
+ const readSheet=`<section class="sheet hw"><h3>${LES.name} · 作业练习 Practice</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
+  <h4>1. 读一读，读准字音。</h4><p class="sub">红字是本课生字，和后面画波浪线的字比一比，别读混。Parent reads first, child repeats.</p><div class="pr">${pr}</div>
+  <h4>2. 把下列生字按笔顺规则分类。（填序号）</h4><div class="so">${so}</div><div class="ru">${rules}</div>
+  ${POEM?`<h4>3. 读一读，背一背。</h4><div class="pm"><p class="tt">${POEM.title}</p><p class="au">${POEM.author}</p>${poem}<p class="en">${POEM.en}</p></div>`:''}
+  <p class="key2">家长参考答案（第 2 题）：${ans}</p></section>`;
+ return cards+writeSheet+readSheet;
+}
+function drawPreview(){
+ const pv=$('pv');pv.innerHTML=sheets();
+ const w=pv.clientWidth-24,sw=pv.querySelector('.sheet').offsetWidth;
+ const z=Math.min(1,w/sw);pv.querySelectorAll('.sheet').forEach(s=>s.style.zoom=z);
+}
+addEventListener('resize',()=>{if(tab==='print')drawPreview()});
+function printFile(){
+ return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${LES.name} ${LES.title} A4</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:0}body{margin:0;background:#ddd}.sheet{margin:10mm auto}@media print{body{background:#fff}.sheet{margin:0}}${$('printcss').textContent}</style></head><body>${sheets()}</body></html>`;
+}
+let dl=null;
+$('save').addEventListener('click',async()=>{
+ const m=$('pmsg');
+ if(!dl){try{const u=URL.createObjectURL(new Blob([printFile()],{type:'text/html'})),x=document.createElement('a');x.href=u;x.download=`shizi-${LES.n}-A4.html`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='已下载。用浏览器打开这个文件，按 打印，纸张选 A4。'}catch(e){m.textContent='这里暂时不能保存文件。请在电脑浏览器里打开再试。'}return}
+ try{const r=await dl.save({filename:`shizi-${LES.n}-A4.html`,data:printFile()});m.textContent=r.status==='saved'?'已保存。用浏览器打开这个文件，按 打印，纸张选 A4。':'已发送。'}
+ catch(err){m.textContent=err?.code==='declined'?'已取消保存。':'没能保存（'+(err?.code||'error')+'），请换电脑浏览器试试。'}
+});
+$('wrote').addEventListener('click',()=>{mark('write');$('pmsg').textContent='写字打卡完成 ✓'});
+
+/* ---------- settings ---------- */
+$('rate').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rate=+b.dataset.r;$('rate').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('py').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle(b.dataset.k==='py'?'noPy':'noEn',!on)});
+$('src').addEventListener('change',e=>{src=e.target.value;stop();showVoice()});
+$('vsel').addEventListener('change',e=>{zhName=e.target.value;try{localStorage.setItem('ryshh-zh-voice',zhName)}catch(x){}showVoice();say(LES.title.slice(0,4),'zh')});
+
+/* ---------- boot ---------- */
+drawHero();drawCards();drawLines();drawTabs();drawCheck();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,lid:LID}));
+const start=d=>{if(d&&d.lid&&LESSONS[d.lid]&&d.lid!==LID)switchLesson(d.lid);const h=location.hash.slice(1),k=(d&&d.tab)||h;if(k&&TABS.some(t=>t[0]===k))show(k)};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(LESSONS[h])switchLesson(h)});
+hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{
+ const use=window.claude?.use;if(!use){const o=$('src').querySelector('[value=claude]');if(o)o.remove();return}
+ use('downloads').then(x=>{dl=x}).catch(()=>{});
+ use('tts').then(x=>{tts=x;if(!x)$('src').querySelector('[value=claude]').disabled=true}).catch(()=>{});
+ try{
+  const [d,u]=await Promise.all([use('db'),use('user')]);
+  if(!d||!u)return;db=d;uid=await u.id();if(!uid)return;
+  const snap=await db.collection('data/users/'+uid).get();
+  if(snap.metadata?.fromCache&&!snap.docs.length)return;
+  snap.docs.forEach(s=>{const v=s.data();if(v&&v.date){const loc=days[v.date];if(!loc||(v.updated||0)>(loc.updated||0))days[v.date]=fix(JSON.parse(JSON.stringify(v)))}});
+  drawCards();drawLines();drawTabs();drawCheck();
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
