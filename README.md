@@ -5,6 +5,6 @@ Chinese-English tap-to-read practice for the 2024 edition, Grade 1, Book 1 chara
 Live page: https://tracyq9216.github.io/shizi-app/
 
 - Tap a character or word to hear Chinese; tap EN to hear English (uses the device's built-in voice).
-- Four steps per lesson: learn the characters, words and sentences, listening quiz, A4 print sheets.
+- Five steps per lesson: learn the characters, words and sentences, listening quiz, online practice with audio, A4 print sheets.
 - Daily check-in progress is stored in the browser on this device only.
 - Print sheets for all lessons are also available as a Word file from the teacher.

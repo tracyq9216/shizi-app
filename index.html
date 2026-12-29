@@ -81,6 +81,41 @@ rt{display:none}
 .pv{background:light-dark(#e9e4d8,#2a261d);border-radius:20px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
 .pv .sheet{box-shadow:0 2px 10px #0003}
 .msg{font-weight:700;color:var(--red);min-height:1.5em}
+.px{display:grid;gap:14px;max-width:760px}
+.pk{background:var(--card);border-radius:20px;padding:16px;border-left:6px solid var(--line)}
+.pk.done{border-left-color:#3f9b4a}
+.pk h3{margin:0 0 4px;font-size:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pk h3 .ok{color:#3f9b4a;font-size:16px}
+.pk .sub{color:var(--mute);margin:0 0 10px;font-size:14px}
+.sbtn{border:2px solid var(--line);background:var(--bg);border-radius:999px;min-height:36px;padding:2px 10px;font-size:15px}
+.zb{border:2px solid var(--line);background:var(--bg);border-radius:14px;font:700 30px/1.2 var(--kai);padding:6px 12px;min-height:56px;min-width:56px;color:var(--ink)}
+.zb.sel{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.zb.right,.wb.right{background:#3f9b4a;border-color:#3f9b4a;color:#fff}
+.zb.wrong,.wb.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.zb:disabled,.wb:disabled{cursor:default}
+.wb{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 12px;min-height:56px;font-weight:700;font-size:16px;text-align:left;color:var(--ink)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 14px}
+.mg>div{display:grid;gap:8px;align-content:start}
+.sp{display:grid;gap:10px}
+.sp .it{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp .zb{font-size:26px}
+.sp .zb .r{color:var(--red)}.sp .zb.right .r,.sp .zb.wrong .r{color:#fff}
+.sp .zb u{text-decoration:underline wavy;text-underline-offset:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;min-height:56px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.bin{border:2px dashed var(--line);border-radius:16px;padding:10px;min-height:96px;background:var(--bg);text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.bin b{font-size:16px}.bin .in{display:flex;flex-wrap:wrap;gap:6px}
+.bin .in span{font:700 28px var(--kai);color:#3f9b4a}
+.bin.flash{border-color:var(--red)}
+.pm2{text-align:center}
+.pm2 .tt{font:700 28px var(--kai);margin:0}
+.pm2 .au{color:var(--mute);margin:2px 0 10px}
+.pm2 .l{display:block;margin:4px auto;border:0;background:none;font:700 clamp(26px,5vw,34px)/1.5 var(--kai);color:var(--ink);border-radius:10px;padding:0 8px}
+.pm2 .l.hl{background:var(--sun);color:var(--sunink)}
+.pm2 .l .r{color:var(--red)}
+.pm2 .l.hide{color:transparent;background:repeating-linear-gradient(90deg,var(--line) 0 1.1em,transparent 1.1em 1.3em);background-clip:content-box}
+.pm2 .en{color:var(--mute);font-style:italic;margin:10px 0}
+.pm2 .row{justify-content:center}
 footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);font-size:14px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.opts button{font-size:40px}}
 @media(prefers-reduced-motion:no-preference){.c,.ln,.opts button{transition:background .2s,border-color .2s}}
@@ -130,7 +165,7 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
    <div class="lessons"><button id="prevL" aria-label="上一课">◀</button><select id="lsel" aria-label="选课"></select><button id="nextL" aria-label="下一课">▶</button></div>
    <p id="lsub"></p>
    <h1 id="ltitle"></h1>
-   <p>点字听普通话，点 EN 听英文。分四步学：认字、读课文、听一听、写一写。</p>
+   <p>点字听普通话，点 EN 听英文。分五步学：认字、组词造句、听一听、练一练、写一写。</p>
    <div class="check" id="check" aria-label="最近 7 天打卡"></div>
   </div>
   <div class="big4" id="big4"></div>
@@ -167,8 +202,15 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
   <div class="quiz" id="quiz"></div>
  </section>
 
+ <section id="s-prac" hidden>
+  <h2>第四步 练一练 Practice online</h2>
+  <p class="hint">和打印的作业练习一样，但可以直接在屏幕上做，每个字、每个词都能点着听。🔊 按钮会读出题目，家长不用开口。前三题都做完，这一步就打卡。</p>
+  <div class="px" id="prac"></div>
+  <p><button class="ghost" id="pracAgain">重新做一遍 Start over</button></p>
+ </section>
+
  <section id="s-print" hidden>
-  <h2>第四步 写一写 A4 print sheets</h2>
+  <h2>第五步 写一写 A4 print sheets</h2>
   <p class="hint">下面就是打印出来的样子，共 3 页：字卡（沿虚线剪开）、田字格描红和连线、作业练习（读准字音、笔顺分类、背古诗）。保存后用浏览器打开，选 A4 打印。</p>
   <p><button class="go" id="save">保存 A4 打印文件 (.html)</button> <button class="ghost" id="wrote">我写完了 ✓</button></p>
   <p class="msg" id="pmsg" aria-live="polite"></p>
@@ -767,7 +809,7 @@ function say(text,lang){
   const u=new SpeechSynthesisUtterance(text);
   u.lang=lang==='zh'?'zh-CN':'en-US';u.rate=rate;u.pitch=1;u.volume=1;
   const v=pick(lang);if(v)u.voice=v;
-  u.onend=u.onerror=()=>res();
+  u.onend=u.onerror=()=>res();setTimeout(res,1500+[...text].length*450/rate);
   setTimeout(()=>speechSynthesis.speak(u),60);
  });
 }
@@ -806,7 +848,7 @@ function drawCheck(){
 }
 
 /* ---------- tabs ---------- */
-const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 听一听'],['print','④ 写一写']];
+const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 听一听'],['prac','④ 练一练'],['print','⑤ 写一写']];
 let tab='cards';
 function drawTabs(){
  const d=cur();
@@ -817,6 +859,7 @@ function show(k){
  TABS.forEach(([x])=>$('s-'+x).hidden=x!==k);drawTabs();
  if(k==='quiz'&&!q.list)newQuiz();
  if(k==='print')drawPreview();
+ if(k==='prac'&&!PX.on)newPrac();
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)});
 
@@ -831,7 +874,7 @@ function drawHero(){
 }
 function switchLesson(id){
  if(id===LID)return;stop();useLesson(id);try{localStorage.setItem('ryshh-lesson',LID)}catch(e){}
- q.list=null;drawHero();drawCards();drawLines();drawTabs();drawCheck();show(tab);
+ q.list=null;PX.on=false;drawHero();drawCards();drawLines();drawTabs();drawCheck();show(tab);
 }
 $('lsel').addEventListener('change',e=>switchLesson(e.target.value));
 const ids=()=>Object.keys(LESSONS);
@@ -910,7 +953,79 @@ $('quiz').addEventListener('click',async e=>{
 $('qmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;q.mode=b.dataset.m;
  $('qmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));newQuiz()});
 
-/* ---------- step 4 print ---------- */
+
+/* ---------- step 4 practice online ---------- */
+const PX={on:false};
+const N8='①②③④⑤⑥⑦⑧';
+const spk=c=>{const x=CH.find(y=>y.z===c);return x?(x.s||x.z):c};
+const hd=(n,t,sayT,en)=>`<h3>${n}. ${t} <button class="sbtn" data-say="${sayT}" aria-label="读题">🔊 读题</button><span class="ok" id="ok${n}"></span></h3>`;
+function newPrac(){
+ PX.on=true;
+ const L=[...CH.filter(c=>!c.e.startsWith('(')),...CH.filter(c=>c.e.startsWith('('))].slice(0,8);
+ PX.m={L,R:shuf(L),sel:null,left:L.length};
+ PX.s={list:SOUND.map(x=>({x,ans:Math.random()<.5?0:1,done:false})),cur:null,left:SOUND.length};
+ PX.o={sel:null,left:ORDER.chars.length};
+ PX.hide=false;PX.done={1:false,2:false,3:false};
+ const mt=`<div class="pk" id="pk1">${hd(1,'连一连','连一连。点汉字，再点它的英文意思。')}<p class="sub">点汉字听中文，点英文听英文。连对了会变绿。Tap a character, then its English meaning.</p>
+  <div class="mg"><div>${L.map((c,i)=>`<button class="zb" data-ml="${i}">${c.z}</button>`).join('')}</div><div>${PX.m.R.map((c,i)=>`<button class="wb" data-mr="${i}">${c.e.split(';')[0]}</button>`).join('')}</div></div><p class="msg" id="m1" aria-live="polite"></p></div>`;
+ const red=(w,k)=>[...w].map(c=>c===k?`<span class="r">${c}</span>`:c).join('');
+ const wav=(w,k)=>[...w].map(c=>c===k?`<u>${c}</u>`:c).join('');
+ const sp=`<div class="pk" id="pk2">${hd(2,'读一读，读准字音','读一读，读准字音。先点两个词听一听，再点喇叭，选出听到的词。')}<p class="sub">红字是本课生字，和画波浪线的字比一比。先点词听，再点“🔊 听”，选出听到的是哪一个。Listen, then pick the word you heard.</p>
+  <div class="sp">${PX.s.list.map((it,i)=>{const [a,ka,b,kb]=it.x;return `<div class="it" id="sp${i}"><button class="go" data-sq="${i}">🔊 听</button><button class="zb" data-sa="${i}" data-k="0">${red(a,ka)}</button><button class="zb" data-sa="${i}" data-k="1">${wav(b,kb)}</button></div>`}).join('')}</div><p class="msg" id="m2" aria-live="polite"></p></div>`;
+ const so=`<div class="pk" id="pk3">${hd(3,'按笔顺规则分类','把下面的生字按笔顺规则分类。先点一个字，再点它属于的规则。')}<p class="sub">先点字（会读出来），再点它的笔顺规则。点规则名字旁边的 🔊 可以听规则。Tap a character, then the stroke-order rule it follows.</p>
+  <div class="chips" id="chips">${ORDER.chars.map((c,i)=>`<button class="zb" data-oc="${i}">${N8[i]}${c}</button>`).join('')}</div>
+  <div class="bins">${ORDER.rules.map(([r],i)=>`<div class="bin" data-ob="${i}" role="button" tabindex="0"><b>${r} <button class="sbtn" data-say="${r}" aria-label="听规则">🔊</button></b><div class="in" id="ob${i}"></div></div>`).join('')}</div><p class="msg" id="m3" aria-live="polite"></p></div>`;
+ const redAll=t=>[...t].map(c=>KEYS.has(c)?`<span class="r">${c}</span>`:c).join('');
+ const pm=POEM?`<div class="pk" id="pk4">${hd(4,'读一读，背一背','读一读，背一背。')}<p class="sub">点任意一句听这一句，点“▶ 全诗”听整首。会读了，点“背一背”把诗句遮住，试着背，点一句可以偷看。</p>
+  <div class="pm2"><p class="tt"><button class="l" data-say="${POEM.title}">${POEM.title}</button></p><p class="au">${POEM.author}</p>
+  ${POEM.lines.map((l,i)=>`<button class="l" data-pl="${i}">${redAll(l)}</button>`).join('')}
+  <p class="en">${POEM.en}</p>
+  <div class="row"><button class="go" id="poemAll">▶ 全诗 Read the poem</button><button class="ghost" id="poemHide" aria-pressed="false">背一背 Hide lines</button><button class="pill en" data-en="${POEM.en.replace(/"/g,'&quot;')}">EN English</button></div></div></div>`:'';
+ $('prac').innerHTML=mt+sp+so+pm;
+}
+function okPart(n){PX.done[n]=true;$('pk'+n).classList.add('done');$('ok'+n).textContent='✓ 完成';
+ if(PX.done[1]&&PX.done[2]&&PX.done[3])mark('prac')}
+$('pracAgain').addEventListener('click',()=>{stop();newPrac()});
+$('prac').addEventListener('click',async e=>{
+ const t=e.target;let b;
+ if(t.closest('[data-say]'))return; // handled by the global listener
+ // 1. match
+ if(b=t.closest('[data-ml]')){if(b.disabled)return;const c=PX.m.L[+b.dataset.ml];say(spk(c.z),'zh');
+  document.querySelectorAll('[data-ml]').forEach(x=>x.classList.toggle('sel',x===b));PX.m.sel=+b.dataset.ml;return}
+ if(b=t.closest('[data-mr]')){if(b.disabled)return;const c=PX.m.R[+b.dataset.mr];
+  if(PX.m.sel===null){say(c.e,'en');$('m1').textContent='先点一个汉字。';return}
+  const lb=document.querySelector(`[data-ml="${PX.m.sel}"]`),lc=PX.m.L[PX.m.sel];
+  if(lc===c){lb.classList.remove('sel');lb.classList.add('right');b.classList.add('right');lb.disabled=b.disabled=true;PX.m.sel=null;$('m1').textContent=`对！${lc.z} — ${lc.e.split(';')[0]}`;
+   await say(c.e.split(';')[0],'en');if(--PX.m.left===0){$('m1').textContent='全部连对了！';okPart(1)}}
+  else{b.classList.add('wrong');$('m1').textContent=`不对，这个是 ${c.e.split(';')[0]}，再试试。`;await say(c.e.split(';')[0],'en');setTimeout(()=>b.classList.remove('wrong'),600)}
+  return}
+ // 2. sound pairs
+ if(b=t.closest('[data-sq]')){const i=+b.dataset.sq,it=PX.s.list[i];PX.s.cur=i;say(it.x[it.ans?2:0],'zh');$('m2').textContent='听到的是哪一个？';return}
+ if(b=t.closest('[data-sa]')){if(b.disabled)return;const i=+b.dataset.sa,k=+b.dataset.k,it=PX.s.list[i],w=it.x[k?2:0];
+  if(PX.s.cur!==i||it.done){say(w,'zh');return}
+  const row=$('sp'+i);
+  if(k===it.ans){b.classList.add('right');it.done=true;row.querySelectorAll('[data-sa]').forEach(x=>x.disabled=true);row.querySelector('[data-sq]').className='ghost';$('m2').textContent=`对！是“${w}”。`;await say(w,'zh');
+   if(--PX.s.left===0){$('m2').textContent='全部听对了！';okPart(2)}}
+  else{b.classList.add('wrong');$('m2').textContent=`这是“${w}”，再听一次。`;await say(w,'zh');setTimeout(()=>b.classList.remove('wrong'),600)}
+  return}
+ // 3. stroke-order sort
+ if(b=t.closest('[data-oc]')){const c=ORDER.chars[+b.dataset.oc];say(spk(c),'zh');document.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('sel',x===b));PX.o.sel=+b.dataset.oc;return}
+ if(b=t.closest('[data-ob]')){const r=ORDER.rules[+b.dataset.ob];
+  if(PX.o.sel===null){say(r[0],'zh');$('m3').textContent='先点一个字。';return}
+  const c=ORDER.chars[PX.o.sel],chip=document.querySelector(`[data-oc="${PX.o.sel}"]`);
+  if(r[1].includes(c)){chip.remove();$('ob'+b.dataset.ob).insertAdjacentHTML('beforeend',`<span>${N8[PX.o.sel]}${c}</span>`);PX.o.sel=null;$('m3').textContent=`对！“${c}”是${r[0]}。`;await say(r[0],'zh');
+   if(--PX.o.left===0){$('m3').textContent='全部分对了！';okPart(3)}}
+  else{b.classList.add('flash');const ri=ORDER.rules.find(x=>x[1].includes(c));$('m3').textContent=`“${c}”不是${r[0]}，再想想。`;await say(r[0],'zh');setTimeout(()=>b.classList.remove('flash'),600)}
+  return}
+ // 4. poem
+ if(b=t.closest('[data-pl]')){const i=+b.dataset.pl;b.classList.remove('hide');b.classList.add('hl');await say(POEM.lines[i],'zh');b.classList.remove('hl');if(PX.hide)setTimeout(()=>b.classList.add('hide'),1500);return}
+ if(t.closest('#poemHide')){PX.hide=!PX.hide;t.closest('#poemHide').setAttribute('aria-pressed',PX.hide);t.closest('#poemHide').textContent=PX.hide?'显示诗句 Show lines':'背一背 Hide lines';document.querySelectorAll('[data-pl]').forEach(x=>x.classList.toggle('hide',PX.hide));return}
+ if(b=t.closest('#poemAll')){if(PX.reading){PX.reading=false;stop();return}PX.reading=true;await say(POEM.title,'zh');
+  for(let i=0;i<POEM.lines.length&&PX.reading;i++){const l=document.querySelector(`[data-pl="${i}"]`);l.classList.add('hl');await say(POEM.lines[i],'zh');l.classList.remove('hl')}PX.reading=false}
+});
+$('prac').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bin')){e.preventDefault();e.target.click()}});
+
+/* ---------- step 5 print ---------- */
 const tzCell=(ch,kind)=>`<svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" fill="none" stroke="#d9412b" stroke-width="2"/><path d="M50 2v96M2 50h96M2 2l96 96M98 2 2 98" stroke="#d9412b" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>${kind?`<text x="50" y="80" text-anchor="middle" font-size="78" font-family="Kaiti SC,STKaiti,KaiTi,Noto Serif SC,serif" font-weight="700" fill="${kind==='solid'?'#1d1a14':'#cfcac0'}">${ch}</text>`:''}</svg>`;
 function sheets(){
  const per=CH.length>8?12:8,pages=[];for(let i=0;i<CH.length;i+=per)pages.push(CH.slice(i,i+per));
