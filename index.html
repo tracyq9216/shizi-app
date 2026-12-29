@@ -81,7 +81,8 @@ rt{display:none}
 .pv{background:light-dark(#e9e4d8,#2a261d);border-radius:20px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
 .pv .sheet{box-shadow:0 2px 10px #0003}
 .msg{font-weight:700;color:var(--red);min-height:1.5em}
-.px{display:grid;gap:14px;max-width:760px}
+.pk .quiz{padding:0;background:none;max-width:none}
+.px{margin-top:14px;display:grid;gap:14px;max-width:760px}
 .pk{background:var(--card);border-radius:20px;padding:16px;border-left:6px solid var(--line)}
 .pk.done{border-left-color:#3f9b4a}
 .pk h3{margin:0 0 4px;font-size:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -165,7 +166,7 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
    <div class="lessons"><button id="prevL" aria-label="上一课">◀</button><select id="lsel" aria-label="选课"></select><button id="nextL" aria-label="下一课">▶</button></div>
    <p id="lsub"></p>
    <h1 id="ltitle"></h1>
-   <p>点字听普通话，点 EN 听英文。分五步学：认字、组词造句、听一听、练一练、写一写。</p>
+   <p>点字听普通话，点 EN 听英文。分步学：认字、组词造句、练一练、读一读（古诗）、写一写。</p>
    <div class="check" id="check" aria-label="最近 7 天打卡"></div>
   </div>
   <div class="big4" id="big4"></div>
@@ -183,35 +184,41 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
  </div>
 
  <section id="s-cards">
-  <h2>第一步 认字 Learn the characters</h2>
+  <h2>认字 Learn the characters</h2>
   <p class="hint">点大字听单字，点词组听词语，点 EN 听英文。<span id="ncards"></span> 个字都听过，这一步就打卡。</p>
   <div class="cards" id="cards"></div>
+  <p style="margin-top:18px"><button class="go" id="saveCards">下载字卡 A4 (.html)</button> <span class="spk">打印出来沿虚线剪开，正面读中文，家长可以考英文。</span></p>
+  <p class="msg" id="cmsg" aria-live="polite"></p>
  </section>
 
  <section id="s-text" hidden>
-  <h2>第二步 组词造句 Words and sentences</h2>
+  <h2>组词造句 Words and sentences</h2>
   <p class="hint">每个字一段：先听词语，再听句子跟读；点句子里任何一个字，单独听这个字。<span class="key">红色</span>是本课生字。<span id="nlines"></span> 个句子都听过，这一步就打卡。</p>
   <div class="lines" id="lines"></div>
   <p><button class="go" id="playAll">▶ 全部句子朗读 Read all</button></p>
  </section>
 
  <section id="s-quiz" hidden>
-  <h2>第三步 听一听 Listen and choose</h2>
-  <p class="hint">家长不用开口：点“听”，孩子选出听到的字。也可以换成看英文选字。</p>
+  <h2>练一练 Listen and practice</h2>
+  <p class="hint">家长不用开口：每道题都能点着听，🔊 读题会读出题目。第 1 题听音选字做完，这一步就打卡；后面的连一连、读准字音、笔顺分类也可以在屏幕上做。</p>
+  <div class="pk"><h3>1. 听一听，选一选 <button class="sbtn" data-say="听一听，选出听到的字。" aria-label="读题">🔊 读题</button></h3><p class="sub">点“听”，孩子选出听到的字。也可以换成看英文选字。</p>
   <div class="bar"><span class="seg" id="qmode"><button data-m="zh" aria-pressed="true">听中文选字</button><button data-m="en" aria-pressed="false">看英文选字</button></span></div>
-  <div class="quiz" id="quiz"></div>
+  <div class="quiz" id="quiz"></div></div>
+  <div class="px" id="prac"></div>
+  <p><button class="ghost" id="pracAgain">练习重新做一遍 Start over</button></p>
  </section>
 
- <section id="s-prac" hidden>
-  <h2>第四步 练一练 Practice online</h2>
-  <p class="hint">和打印的作业练习一样，但可以直接在屏幕上做，每个字、每个词都能点着听。🔊 按钮会读出题目，家长不用开口。前三题都做完，这一步就打卡。</p>
-  <div class="px" id="prac"></div>
-  <p><button class="ghost" id="pracAgain">重新做一遍 Start over</button></p>
+ <section id="s-read" hidden>
+  <h2>读一读 Read a poem</h2>
+  <p class="hint">和本课生字有关的一首古诗。点任意一句听这一句，点“▶ 全诗”听整首；会读了，点“背一背”把诗句遮住，试着背。</p>
+  <div class="pk" id="poem"></div>
+  <p><button class="go" id="savePoem">下载古诗 A4 (.html)</button></p>
+  <p class="msg" id="rmsg" aria-live="polite"></p>
  </section>
 
  <section id="s-print" hidden>
-  <h2>第五步 写一写 A4 print sheets</h2>
-  <p class="hint">下面就是打印出来的样子，共 3 页：字卡（沿虚线剪开）、田字格描红和连线、作业练习（读准字音、笔顺分类、背古诗）。保存后用浏览器打开，选 A4 打印。</p>
+  <h2>写一写 A4 print sheets</h2>
+  <p class="hint">下面就是打印出来的样子，共 2 页：田字格描红和连线、作业练习（读准字音、笔顺分类）。字卡在“认字”页底下下载，古诗在“读一读”页下载。保存后用浏览器打开，选 A4 打印。</p>
   <p><button class="go" id="save">保存 A4 打印文件 (.html)</button> <button class="ghost" id="wrote">我写完了 ✓</button></p>
   <p class="msg" id="pmsg" aria-live="polite"></p>
   <div class="pv" id="pv"></div>
@@ -848,18 +855,21 @@ function drawCheck(){
 }
 
 /* ---------- tabs ---------- */
-const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 听一听'],['prac','④ 练一练'],['print','⑤ 写一写']];
+const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 练一练'],['read','④ 读一读'],['print','⑤ 写一写']];
+const tabsNow=()=>TABS.filter(t=>t[0]!=='read'||POEM).map((t,i)=>[t[0],'①②③④⑤'[i]+t[1].slice(1)]);
 let tab='cards';
 function drawTabs(){
  const d=cur();
- $('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${(k==='print'?d.parts.write:d.parts[k])?' <span class="ok">✓</span>':''}</button>`).join('');
+ $('tabs').innerHTML=tabsNow().map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${(k==='print'?d.parts.write:d.parts[k])?' <span class="ok">✓</span>':''}</button>`).join('');
 }
 function show(k){
+ if(k==='read'&&!POEM)k='cards';
  tab=k;stop();
  TABS.forEach(([x])=>$('s-'+x).hidden=x!==k);drawTabs();
  if(k==='quiz'&&!q.list)newQuiz();
+ if(k==='quiz'&&!PX.on)newPrac();
+ if(k==='read')drawPoem();
  if(k==='print')drawPreview();
- if(k==='prac'&&!PX.on)newPrac();
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)});
 
@@ -958,7 +968,7 @@ $('qmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
 const PX={on:false};
 const N8='①②③④⑤⑥⑦⑧';
 const spk=c=>{const x=CH.find(y=>y.z===c);return x?(x.s||x.z):c};
-const hd=(n,t,sayT,en)=>`<h3>${n}. ${t} <button class="sbtn" data-say="${sayT}" aria-label="读题">🔊 读题</button><span class="ok" id="ok${n}"></span></h3>`;
+const hd=(n,t,sayT,en)=>`<h3>${n+1}. ${t} <button class="sbtn" data-say="${sayT}" aria-label="读题">🔊 读题</button><span class="ok" id="ok${n}"></span></h3>`;
 function newPrac(){
  PX.on=true;
  const L=[...CH.filter(c=>!c.e.startsWith('(')),...CH.filter(c=>c.e.startsWith('('))].slice(0,8);
@@ -975,18 +985,21 @@ function newPrac(){
  const so=`<div class="pk" id="pk3">${hd(3,'按笔顺规则分类','把下面的生字按笔顺规则分类。先点一个字，再点它属于的规则。')}<p class="sub">先点字（会读出来），再点它的笔顺规则。点规则名字旁边的 🔊 可以听规则。Tap a character, then the stroke-order rule it follows.</p>
   <div class="chips" id="chips">${ORDER.chars.map((c,i)=>`<button class="zb" data-oc="${i}">${N8[i]}${c}</button>`).join('')}</div>
   <div class="bins">${ORDER.rules.map(([r],i)=>`<div class="bin" data-ob="${i}" role="button" tabindex="0"><b>${r} <button class="sbtn" data-say="${r}" aria-label="听规则">🔊</button></b><div class="in" id="ob${i}"></div></div>`).join('')}</div><p class="msg" id="m3" aria-live="polite"></p></div>`;
+ $('prac').innerHTML=mt+sp+so;
+}
+function drawPoem(){
+ PX.hide=false;PX.reading=false;
  const redAll=t=>[...t].map(c=>KEYS.has(c)?`<span class="r">${c}</span>`:c).join('');
- const pm=POEM?`<div class="pk" id="pk4">${hd(4,'读一读，背一背','读一读，背一背。')}<p class="sub">点任意一句听这一句，点“▶ 全诗”听整首。会读了，点“背一背”把诗句遮住，试着背，点一句可以偷看。</p>
-  <div class="pm2"><p class="tt"><button class="l" data-say="${POEM.title}">${POEM.title}</button></p><p class="au">${POEM.author}</p>
+ const pm=POEM?`<div class="pm2"><p class="tt"><button class="l" data-say="${POEM.title}">${POEM.title}</button></p><p class="au">${POEM.author}</p>
   ${POEM.lines.map((l,i)=>`<button class="l" data-pl="${i}">${redAll(l)}</button>`).join('')}
   <p class="en">${POEM.en}</p>
-  <div class="row"><button class="go" id="poemAll">▶ 全诗 Read the poem</button><button class="ghost" id="poemHide" aria-pressed="false">背一背 Hide lines</button><button class="pill en" data-en="${POEM.en.replace(/"/g,'&quot;')}">EN English</button></div></div></div>`:'';
- $('prac').innerHTML=mt+sp+so+pm;
+  <div class="row"><button class="go" id="poemAll">▶ 全诗 Read the poem</button><button class="ghost" id="poemHide" aria-pressed="false">背一背 Hide lines</button><button class="pill en" data-en="${POEM.en.replace(/"/g,'&quot;')}">EN English</button></div></div>`:'';
+ $('poem').innerHTML=pm;
 }
 function okPart(n){PX.done[n]=true;$('pk'+n).classList.add('done');$('ok'+n).textContent='✓ 完成';
  if(PX.done[1]&&PX.done[2]&&PX.done[3])mark('prac')}
 $('pracAgain').addEventListener('click',()=>{stop();newPrac()});
-$('prac').addEventListener('click',async e=>{
+const pracClick=async e=>{
  const t=e.target;let b;
  if(t.closest('[data-say]'))return; // handled by the global listener
  // 1. match
@@ -1021,8 +1034,9 @@ $('prac').addEventListener('click',async e=>{
  if(b=t.closest('[data-pl]')){const i=+b.dataset.pl;b.classList.remove('hide');b.classList.add('hl');await say(POEM.lines[i],'zh');b.classList.remove('hl');if(PX.hide)setTimeout(()=>b.classList.add('hide'),1500);return}
  if(t.closest('#poemHide')){PX.hide=!PX.hide;t.closest('#poemHide').setAttribute('aria-pressed',PX.hide);t.closest('#poemHide').textContent=PX.hide?'显示诗句 Show lines':'背一背 Hide lines';document.querySelectorAll('[data-pl]').forEach(x=>x.classList.toggle('hide',PX.hide));return}
  if(b=t.closest('#poemAll')){if(PX.reading){PX.reading=false;stop();return}PX.reading=true;await say(POEM.title,'zh');
-  for(let i=0;i<POEM.lines.length&&PX.reading;i++){const l=document.querySelector(`[data-pl="${i}"]`);l.classList.add('hl');await say(POEM.lines[i],'zh');l.classList.remove('hl')}PX.reading=false}
-});
+  for(let i=0;i<POEM.lines.length&&PX.reading;i++){const l=document.querySelector(`[data-pl="${i}"]`);l.classList.add('hl');await say(POEM.lines[i],'zh');l.classList.remove('hl')}PX.reading=false;mark('read')}
+};
+$('prac').addEventListener('click',pracClick);$('poem').addEventListener('click',pracClick);
 $('prac').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.bin')){e.preventDefault();e.target.click()}});
 
 /* ---------- step 5 print ---------- */
@@ -1048,28 +1062,31 @@ function sheets(){
  const readSheet=`<section class="sheet hw"><h3>${LES.name} · 作业练习 Practice</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
   <h4>1. 读一读，读准字音。</h4><p class="sub">红字是本课生字，和后面画波浪线的字比一比，别读混。Parent reads first, child repeats.</p><div class="pr">${pr}</div>
   <h4>2. 把下列生字按笔顺规则分类。（填序号）</h4><div class="so">${so}</div><div class="ru">${rules}</div>
-  ${POEM?`<h4>3. 读一读，背一背。</h4><div class="pm"><p class="tt">${POEM.title}</p><p class="au">${POEM.author}</p>${poem}<p class="en">${POEM.en}</p></div>`:''}
   <p class="key2">家长参考答案（第 2 题）：${ans}</p></section>`;
- return cards+writeSheet+readSheet;
+ const poemSheet=POEM?`<section class="sheet hw"><h3>${LES.name} · 读一读，背一背 Read a poem</h3><p class="name">姓名 Name ________ 日期 Date ________</p><p class="sub">红字是本课生字。家长先读，孩子跟读，再试着背下来。Parent reads first, child repeats, then recites.</p><div class="pm" style="margin-top:14mm">${`<p class="tt">${POEM.title}</p><p class="au">${POEM.author}</p>${poem}<p class="en">${POEM.en}</p>`}</div></section>`:'';
+ return {cards,write:writeSheet+readSheet,poem:poemSheet};
 }
 function drawPreview(){
- const pv=$('pv');pv.innerHTML=sheets();
+ const pv=$('pv');pv.innerHTML=sheets().write;
  const w=pv.clientWidth-24,sw=pv.querySelector('.sheet').offsetWidth;
  const z=Math.min(1,w/sw);pv.querySelectorAll('.sheet').forEach(s=>s.style.zoom=z);
 }
 addEventListener('resize',()=>{if(tab==='print')drawPreview()});
-function printFile(){
+function printFile(part='write'){
  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${LES.name} ${LES.title} A4</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
-<style>@page{size:A4;margin:0}body{margin:0;background:#ddd}.sheet{margin:10mm auto}@media print{body{background:#fff}.sheet{margin:0}}${$('printcss').textContent}</style></head><body>${sheets()}</body></html>`;
+<style>@page{size:A4;margin:0}body{margin:0;background:#ddd}.sheet{margin:10mm auto}@media print{body{background:#fff}.sheet{margin:0}}${$('printcss').textContent}</style></head><body>${sheets()[part]}</body></html>`;
 }
 let dl=null;
-$('save').addEventListener('click',async()=>{
- const m=$('pmsg');
- if(!dl){try{const u=URL.createObjectURL(new Blob([printFile()],{type:'text/html'})),x=document.createElement('a');x.href=u;x.download=`shizi-${LES.n}-A4.html`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='已下载。用浏览器打开这个文件，按 打印，纸张选 A4。'}catch(e){m.textContent='这里暂时不能保存文件。请在电脑浏览器里打开再试。'}return}
- try{const r=await dl.save({filename:`shizi-${LES.n}-A4.html`,data:printFile()});m.textContent=r.status==='saved'?'已保存。用浏览器打开这个文件，按 打印，纸张选 A4。':'已发送。'}
+async function saveSheet(part,m,fname){
+ const data=printFile(part);
+ if(!dl){try{const u=URL.createObjectURL(new Blob([data],{type:'text/html'})),x=document.createElement('a');x.href=u;x.download=fname;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='已下载。用浏览器打开这个文件，按 打印，纸张选 A4。'}catch(e){m.textContent='这里暂时不能保存文件。请在电脑浏览器里打开再试。'}return}
+ try{const r=await dl.save({filename:fname,data});m.textContent=r.status==='saved'?'已保存。用浏览器打开这个文件，按 打印，纸张选 A4。':'已发送。'}
  catch(err){m.textContent=err?.code==='declined'?'已取消保存。':'没能保存（'+(err?.code||'error')+'），请换电脑浏览器试试。'}
-});
+}
+$('save').addEventListener('click',()=>saveSheet('write',$('pmsg'),`shizi-${LES.id}-write-A4.html`));
+$('saveCards').addEventListener('click',()=>saveSheet('cards',$('cmsg'),`shizi-${LES.id}-cards-A4.html`));
+$('savePoem').addEventListener('click',()=>saveSheet('poem',$('rmsg'),`shizi-${LES.id}-poem-A4.html`));
 $('wrote').addEventListener('click',()=>{mark('write');$('pmsg').textContent='写字打卡完成 ✓'});
 
 /* ---------- settings ---------- */
