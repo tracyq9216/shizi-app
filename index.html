@@ -80,6 +80,7 @@ rt{display:none}
 .stars{font-size:22px;letter-spacing:2px;color:var(--red)}
 .pv{background:light-dark(#e9e4d8,#2a261d);border-radius:20px;padding:12px;display:grid;gap:12px;justify-items:center;overflow:hidden}
 .pv .sheet{box-shadow:0 2px 10px #0003}
+.pv[hidden]{display:none}
 .msg{font-weight:700;color:var(--red);min-height:1.5em}
 .pk .quiz{padding:0;background:none;max-width:none}
 .px{margin-top:14px;display:grid;gap:14px;max-width:760px}
@@ -135,6 +136,8 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
 .fc .py{font-weight:800;color:#d9412b;font-size:15pt}
 .tz{display:grid;grid-template-columns:22mm repeat(8,1fr);gap:0;align-items:center;margin-bottom:3mm}
 .tz .lb{font-size:11pt;text-align:center;line-height:1.2}
+.wh{font:700 14pt "Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;margin:5mm 0 1mm}
+.tw{grid-template-columns:22mm repeat(8,1fr)}.tw svg:nth-of-type(2n+3){margin-left:2mm}
 .tz .lb b{display:block;font-size:14pt;color:#d9412b}
 .tz svg{width:100%;height:auto;display:block}
 .mt{display:grid;grid-template-columns:1fr 1fr;gap:4mm 30mm;margin-top:6mm;font-size:14pt}
@@ -188,7 +191,9 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
   <p class="hint">点大字听单字，点词组听词语，点 EN 听英文。<span id="ncards"></span> 个字都听过，这一步就打卡。</p>
   <div class="cards" id="cards"></div>
   <p style="margin-top:18px"><button class="go" id="saveCards">下载字卡 A4 (.html)</button> <span class="spk">打印出来沿虚线剪开，正面读中文，家长可以考英文。</span></p>
+  <button class="ghost" id="pvCards" aria-expanded="false">预览 Preview</button>
   <p class="msg" id="cmsg" aria-live="polite"></p>
+  <div class="pv" id="pvc" hidden></div>
  </section>
 
  <section id="s-text" hidden>
@@ -212,13 +217,14 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
   <h2>读一读 Read a poem</h2>
   <p class="hint">和本课生字有关的一首古诗。点任意一句听这一句，点“▶ 全诗”听整首；会读了，点“背一背”把诗句遮住，试着背。</p>
   <div class="pk" id="poem"></div>
-  <p><button class="go" id="savePoem">下载古诗 A4 (.html)</button></p>
+  <p><button class="go" id="savePoem">下载古诗 A4 (.html)</button> <button class="ghost" id="pvPoem" aria-expanded="false">预览 Preview</button></p>
   <p class="msg" id="rmsg" aria-live="polite"></p>
+  <div class="pv" id="pvp" hidden></div>
  </section>
 
  <section id="s-print" hidden>
   <h2>写一写 A4 print sheets</h2>
-  <p class="hint">下面就是打印出来的样子，共 2 页：田字格描红和连线、作业练习（读准字音、笔顺分类）。字卡在“认字”页底下下载，古诗在“读一读”页下载。保存后用浏览器打开，选 A4 打印。</p>
+  <p class="hint">下面就是打印出来的样子，一页田字格：先描写本课生字，再描写词语。字卡在“认字”页底下下载，古诗在“读一读”页下载；连一连、读准字音、笔顺分类在“练一练”里在线做。保存后用浏览器打开，选 A4 打印。</p>
   <p><button class="go" id="save">保存 A4 打印文件 (.html)</button> <button class="ghost" id="wrote">我写完了 ✓</button></p>
   <p class="msg" id="pmsg" aria-live="polite"></p>
   <div class="pv" id="pv"></div>
@@ -856,14 +862,15 @@ function drawCheck(){
 
 /* ---------- tabs ---------- */
 const TABS=[['cards','① 认字'],['text','② 组词造句'],['quiz','③ 练一练'],['read','④ 读一读'],['print','⑤ 写一写']];
-const tabsNow=()=>TABS.filter(t=>t[0]!=='read'||POEM).map((t,i)=>[t[0],'①②③④⑤'[i]+t[1].slice(1)]);
+const WORDS={"s2": [["天上", "in the sky"], ["地上", "on the ground"], ["三人", "three people"]], "s3": [["一口", "one mouthful"], ["人口", "population"], ["手上", "in the hand"], ["上手", "get the hang of it"]], "s4": [["日月", "sun and moon"], ["田地", "farmland"], ["火山", "volcano"]], "y1": [["十二", "twelve"], ["七天", "seven days"], ["六月", "June"], ["八月", "August"]], "y2": [["九月", "September"], ["九十", "ninety"], ["大王", "king"]], "y3": [["上午", "morning"], ["下午", "afternoon"], ["坐下", "sit down"], ["下山", "go down the hill"]], "y4": [["三个", "three (of them)"], ["十个", "ten (of them)"], ["一个", "one"], ["去年", "last year"]], "r1": [["大人", "grown-up"], ["王子", "prince"], ["个子", "height"], ["大火", "big fire"]], "r2": [["东西", "thing"], ["叶子", "leaf"], ["可口", "tasty"], ["树叶", "tree leaf"]], "r3": [["竹子", "bamboo"], ["几个", "how many"], ["马上", "right away"], ["竹叶", "bamboo leaf"]], "r4": [["四个", "four (of them)"], ["小鸟", "little bird"], ["大小", "size"], ["天上", "in the sky"]], "y5": [["开关", "switch"], ["女子", "woman"], ["开口", "start to speak"], ["打开", "open"]], "s5": [["下雨", "to rain"], ["山上", "on the mountain"], ["火山", "volcano"], ["虫子", "bug"]], "s6": [["开心", "happy"], ["用心", "attentively"], ["用力", "with effort"], ["小心", "careful"]], "s7": [["本子", "notebook"], ["尺子", "ruler"], ["小刀", "small knife"], ["不是", "is not"]], "s8": [["中午", "noon"], ["大风", "strong wind"], ["立正", "stand at attention"], ["五个", "five (of them)"]], "y6": [["工人", "worker"], ["工厂", "factory"], ["开门", "open the door"], ["门口", "doorway"]], "r5": [["女儿", "daughter"], ["儿子", "son"], ["木头", "wood"], ["二月", "February"]], "r6": [["正在", "in the middle of"], ["左手", "left hand"], ["右手", "right hand"], ["左右", "left and right"]], "r7": [["也是", "also is"], ["又是", "again is"], ["人才", "talented person"], ["天才", "genius"]], "y7": [["爸爸", "dad"], ["妈妈", "mom"]], "r8": [["下巴", "chin"], ["长大", "grow up"], ["公正", "fair"], ["尾巴", "tail"]], "r9": [["日出", "sunrise"], ["多少", "how many"], ["石头", "stone"], ["一只", "one (animal)"]], "r10": [["一半", "half"], ["出来", "come out"], ["有用", "useful"], ["你们", "you (plural)"]], "y8": [["白云", "white cloud"], ["小牛", "calf"], ["山羊", "goat"], ["爪子", "claw"]]};
+const tabsNow=()=>TABS.filter(t=>(t[0]!=='read'||POEM)&&(t[0]!=='print'||WRITE.length)).map((t,i)=>[t[0],'①②③④⑤'[i]+t[1].slice(1)]);
 let tab='cards';
 function drawTabs(){
  const d=cur();
  $('tabs').innerHTML=tabsNow().map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${l}${(k==='print'?d.parts.write:d.parts[k])?' <span class="ok">✓</span>':''}</button>`).join('');
 }
 function show(k){
- if(k==='read'&&!POEM)k='cards';
+ if((k==='read'&&!POEM)||(k==='print'&&!WRITE.length))k='cards';
  tab=k;stop();
  TABS.forEach(([x])=>$('s-'+x).hidden=x!==k);drawTabs();
  if(k==='quiz'&&!q.list)newQuiz();
@@ -885,6 +892,7 @@ function drawHero(){
 function switchLesson(id){
  if(id===LID)return;stop();useLesson(id);try{localStorage.setItem('ryshh-lesson',LID)}catch(e){}
  q.list=null;PX.on=false;drawHero();drawCards();drawLines();drawTabs();drawCheck();show(tab);
+ if(!$('pvc').hidden)drawPreview('cards',$('pvc'));if(!$('pvp').hidden)drawPreview('poem',$('pvp'));
 }
 $('lsel').addEventListener('change',e=>switchLesson(e.target.value));
 const ids=()=>Object.keys(LESSONS);
@@ -1042,36 +1050,27 @@ $('prac').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 /* ---------- step 5 print ---------- */
 const tzCell=(ch,kind)=>`<svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" fill="none" stroke="#d9412b" stroke-width="2"/><path d="M50 2v96M2 50h96M2 2l96 96M98 2 2 98" stroke="#d9412b" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>${kind?`<text x="50" y="80" text-anchor="middle" font-size="78" font-family="Kaiti SC,STKaiti,KaiTi,Noto Serif SC,serif" font-weight="700" fill="${kind==='solid'?'#1d1a14':'#cfcac0'}">${ch}</text>`:''}</svg>`;
 function sheets(){
- const per=CH.length>8?12:8,pages=[];for(let i=0;i<CH.length;i+=per)pages.push(CH.slice(i,i+per));
+ const per=8,pages=[];for(let i=0;i<CH.length;i+=per)pages.push(CH.slice(i,i+per));
  const cards=pages.map((pg,k)=>`<section class="sheet"><h3>${LES.name} ${LES.title} · 字卡 Flash cards${pages.length>1?` (${k+1}/${pages.length})`:''}</h3><p class="sub">沿虚线剪开，正面读中文，家长可以考英文。</p>
-  <div class="fc${per>8?' fc3':''}">${pg.map(c=>`<div class="${pic(c)?'':'np'}">${pic(c)}<span><b>${c.z}</b><p>${c.e}</p><p>${c.w} · ${c.we}</p></span></div>`).join('')}</div></section>`).join('');
+  <div class="fc">${pg.map(c=>`<div class="${pic(c)?'':'np'}">${pic(c)}<span><b>${c.z}</b><p>${c.e}</p><p>${c.w} · ${c.we}</p></span></div>`).join('')}</div></section>`).join('');
  const all=Object.values(LESSONS).flatMap(l=>l.chars);
  const tz=WRITE.map(z=>{const c=CH.find(x=>x.z===z)||all.find(x=>x.z===z)||{e:'',write:''};c.write=c.write||STROKES[z];return `<div class="tz"><div class="lb">${c.e.split(';')[0]}<br>${c.write} 笔</div>${tzCell(z,'solid')}${tzCell(z,'trace')}${tzCell(z,'trace')}${tzCell(z,'trace')}${tzCell('','')}${tzCell('','')}${tzCell('','')}${tzCell('','')}</div>`}).join('');
- const L=[...CH.filter(c=>!c.e.startsWith('(')),...CH.filter(c=>c.e.startsWith('('))].slice(0,8),R=shuf(L);
- const mt=L.map((c,i)=>`<span class="z">${c.z}</span><span class="w">${R[i].e.split(';')[0]}</span>`).join('');
- const writeSheet=`<section class="sheet"><h3>${LES.name} · ${WRITE.length?'写一写':'连一连'} ${WRITE.length?'Trace and write':'Match'}</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
-  ${WRITE.length?`<p class="sub">先描灰色的字，再自己写。</p>${tz}<h3 style="margin-top:8mm">连一连 Match</h3>`:'<p class="sub">这一课书上没有要求写的字，先认一认、连一连。</p>'}<p class="sub">把汉字和英文连起来。</p><div class="mt">${mt}</div></section>`;
- // Page 3: homework-style exercises for this lesson (no pinyin, per Qiu)
- const red=(w,k)=>[...w].map(c=>c===k?`<span class="r">${c}</span>`:c).join('');
- const pr=SOUND.map(([a,ka,b,kb])=>`<span>${red(a,ka)}<em>–</em>${[...b].map(c=>c===kb?`<u>${c}</u>`:c).join('')}</span>`).join('');
- const so=ORDER.chars.map((c,i)=>`<span>${'①②③④⑤⑥⑦⑧'[i]}${c}</span>`).join('');
- const rules=ORDER.rules.map(([r])=>`<p>${r}：<i></i></p>`).join('');
- const ans=ORDER.rules.map(([r,cs])=>r+' '+[...cs].map(c=>'①②③④⑤⑥⑦⑧'[ORDER.chars.indexOf(c)]).join('')).join('；');
- const redAll=t=>[...t].map(c=>KEYS.has(c)?`<span class="r">${c}</span>`:c).join('');
- const poem=POEM?POEM.lines.map(l=>`<p>${redAll(l)}</p>`).join(''):'';
- const readSheet=`<section class="sheet hw"><h3>${LES.name} · 作业练习 Practice</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
-  <h4>1. 读一读，读准字音。</h4><p class="sub">红字是本课生字，和后面画波浪线的字比一比，别读混。Parent reads first, child repeats.</p><div class="pr">${pr}</div>
-  <h4>2. 把下列生字按笔顺规则分类。（填序号）</h4><div class="so">${so}</div><div class="ru">${rules}</div>
-  <p class="key2">家长参考答案（第 2 题）：${ans}</p></section>`;
+ const wd=(WORDS[LID]||[]).map(([w,e])=>{const z=[...w],cell=k=>z.map(c=>tzCell(c,k)).join('');return `<div class="tz tw"><div class="lb">${e}</div>${cell('solid')}${cell('trace')}${cell('trace')}${z.map(()=>tzCell('','')).join('')}</div>`}).join('');
+ const writeSheet=WRITE.length?`<section class="sheet"><h3>${LES.name} · 写一写 Trace and write</h3><p class="name">姓名 Name ________ 日期 Date ________</p>
+  <h4 class="wh">写字 Characters</h4><p class="sub">先描灰色的字，再自己写。</p>${tz}
+  ${wd?`<h4 class="wh">写词语 Words</h4><p class="sub">先描灰色的词语，再自己写一遍。</p>${wd}`:''}</section>`:'';
  const poemSheet=POEM?`<section class="sheet hw"><h3>${LES.name} · 读一读，背一背 Read a poem</h3><p class="name">姓名 Name ________ 日期 Date ________</p><p class="sub">红字是本课生字。家长先读，孩子跟读，再试着背下来。Parent reads first, child repeats, then recites.</p><div class="pm" style="margin-top:14mm">${`<p class="tt">${POEM.title}</p><p class="au">${POEM.author}</p>${poem}<p class="en">${POEM.en}</p>`}</div></section>`:'';
- return {cards,write:writeSheet+readSheet,poem:poemSheet};
+ return {cards,write:writeSheet,poem:poemSheet};
 }
-function drawPreview(){
- const pv=$('pv');pv.innerHTML=sheets().write;
+function drawPreview(part='write',pv=$('pv')){
+ pv.innerHTML=sheets()[part];if(!pv.querySelector('.sheet'))return;
  const w=pv.clientWidth-24,sw=pv.querySelector('.sheet').offsetWidth;
  const z=Math.min(1,w/sw);pv.querySelectorAll('.sheet').forEach(s=>s.style.zoom=z);
 }
-addEventListener('resize',()=>{if(tab==='print')drawPreview()});
+addEventListener('resize',()=>{if(tab==='print')drawPreview();if(!$('pvc').hidden)drawPreview('cards',$('pvc'));if(!$('pvp').hidden)drawPreview('poem',$('pvp'))});
+const pvToggle=(btn,pv,part)=>{const on=pv.hidden;pv.hidden=!on;btn.setAttribute('aria-expanded',on);btn.textContent=on?'收起预览 Hide preview':'预览 Preview';if(on)drawPreview(part,pv)};
+$('pvCards').addEventListener('click',()=>pvToggle($('pvCards'),$('pvc'),'cards'));
+$('pvPoem').addEventListener('click',()=>pvToggle($('pvPoem'),$('pvp'),'poem'));
 function printFile(part='write'){
  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${LES.name} ${LES.title} A4</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
