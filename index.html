@@ -170,7 +170,7 @@ footer{border-top:2px solid var(--line);padding:16px 0 40px;color:var(--mute);fo
    <p id="lsub"></p>
    <h1 id="ltitle"></h1>
    <p>点字听普通话，点 EN 听英文。分步学：认字、组词造句、练一练、读一读（古诗）、写一写。</p>
-   <div class="check" id="check" aria-label="最近 7 天打卡"></div>
+   <div class="check" id="check" aria-label="打卡"></div>
   </div>
   <div class="big4" id="big4"></div>
  </div>
@@ -857,7 +857,7 @@ function drawCheck(){
  const t=new Date();
  for(;;){const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(doneDay(days[k])){streak++;t.setDate(t.getDate()-1)}else if(streak===0&&k===today()){t.setDate(t.getDate()-1)}else break}
  const d=cur(),n=['cards','text','quiz'].filter(p=>d.parts[p]).length;
- $('check').innerHTML=out.join('')+`<span class="streak">${doneDay(days[today()])?'今天已打卡 ✓':`今天 ${n}/3 步`} · 连续 ${streak} 天</span>`;
+ $('check').innerHTML=`<span class="streak">${doneDay(days[today()])?'今天已打卡 ✓':`今天 ${n}/3 步`} · 连续 ${streak} 天</span>`;
 }
 
 /* ---------- tabs ---------- */
