@@ -1157,10 +1157,10 @@ const MON={
 let monT=null,monLast='';
 function monSay(kind,[zh,en]){const m=$('mon');if(!m)return;
  $('monzh').textContent=zh;$('monen').textContent=en;m.className='mon show '+kind;
- clearTimeout(monT);monT=setTimeout(()=>{m.className='mon'},2600)}
+ clearTimeout(monT);monT=setTimeout(()=>{m.className='mon'},3200)}
 function pickM(list){let x;do{x=list[Math.floor(Math.random()*list.length)]}while(list.length>1&&x[0]===monLast);monLast=x[0];return x}
-async function cheer(ok,kind){const k=kind||(ok?'ok':'no'),x=pickM(MON[k]);monSay(ok?'happy':'sad',x);await say(x[0],'zh')}
-function monTalk(){const x=pickM(MON.hi);monSay('happy',x);say(x[0],'zh')}
+async function cheer(ok,kind){const k=kind||(ok?'ok':'no'),x=pickM(MON[k]);monSay(ok?'happy':'sad',x)}
+function monTalk(){const x=pickM(MON.hi);monSay('happy',x)}
 
 /* ---------- settings ---------- */
 $('rate').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;rate=+b.dataset.r;$('rate').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
